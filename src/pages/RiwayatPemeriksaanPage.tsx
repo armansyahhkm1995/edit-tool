@@ -91,6 +91,7 @@ export const RiwayatPemeriksaanPage: React.FC = () => {
     return (
       <RiwayatSplitDetailView
         activeDraft={activeDraft}
+        selectedHistory={selectedHistory}
         activeVersionId={activeVersionId}
         onOpenVersions={() => setDetailViewMode('versions')}
         onBackToHistory={() => setSelectedHistory(null)}
