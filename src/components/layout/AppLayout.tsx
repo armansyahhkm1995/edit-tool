@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { LoginPage } from '../../pages/LoginPage';
+import { RingkasanPage } from '../../pages/RingkasanPage';
 import { DaftarDrafPage } from '../../pages/DaftarDrafPage';
 import { DetailSplitViewPage } from '../../pages/DetailSplitViewPage';
 import { RiwayatPemeriksaanPage } from '../../pages/RiwayatPemeriksaanPage';
@@ -25,6 +26,8 @@ export const AppLayout: React.FC = () => {
   // Render current active page with role guards
   const renderCurrentPage = () => {
     switch (currentPage) {
+      case 'ringkasan':
+        return <RingkasanPage />;
       case 'daftar-draf':
         return <DaftarDrafPage />;
       case 'detail-draf':
@@ -33,7 +36,11 @@ export const AppLayout: React.FC = () => {
       case 'riwayat-detail':
         return <RiwayatPemeriksaanPage />;
       case 'sumber-pengecualian':
-        return <SumberPengecualianPage />;
+        return currentUser.role === 'admin' ? (
+          <SumberPengecualianPage />
+        ) : (
+          <ErrorStatePage code={403} />
+        );
 
       // Admin Only Pages (with 403 guard if user is Editor)
       case 'buku-gaya':

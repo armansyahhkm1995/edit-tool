@@ -25,6 +25,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
 
   const getBreadcrumbTitle = () => {
     switch (currentPage) {
+      case 'ringkasan':
+        return 'Ringkasan Pemeriksaan';
       case 'daftar-draf':
         return 'Daftar Draft Berita';
       case 'detail-draf':

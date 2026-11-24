@@ -124,10 +124,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       setCurrentUser(editor);
       localStorage.setItem('rri_editools_user', JSON.stringify(editor));
       // Pastikan editor langsung diarahkan keluar jika sedang di halaman admin
-      const adminPages = ['buku-gaya', 'manajemen-pengguna', 'konfigurasi-provider', 'audit-log'];
+      const adminPages = ['buku-gaya', 'manajemen-pengguna', 'konfigurasi-provider', 'audit-log', 'sumber-pengecualian'];
       if (adminPages.includes(currentPage)) {
-        setCurrentPage('daftar-draf');
-        localStorage.setItem('rri_editools_page', 'daftar-draf');
+        setCurrentPage('ringkasan');
+        localStorage.setItem('rri_editools_page', 'ringkasan');
       }
       showToast(`Beralih ke akun Editor: ${editor.name}`, 'info', 'Role Switcher');
     }
@@ -165,8 +165,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     localStorage.setItem('rri_editools_user', JSON.stringify(userToSet));
 
     if (userToSet.role === 'editor') {
-      setCurrentPage('daftar-draf');
-      localStorage.setItem('rri_editools_page', 'daftar-draf');
+      setCurrentPage('ringkasan');
+      localStorage.setItem('rri_editools_page', 'ringkasan');
     }
     setTwoFactorPending(true);
   };
@@ -178,10 +178,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       localStorage.setItem('rri_editools_auth', 'true');
 
       // Proteksi rute saat login sebagai editor
-      const adminPages = ['buku-gaya', 'manajemen-pengguna', 'konfigurasi-provider', 'audit-log'];
+      const adminPages = ['buku-gaya', 'manajemen-pengguna', 'konfigurasi-provider', 'audit-log', 'sumber-pengecualian'];
       if (currentUser.role === 'editor' && adminPages.includes(currentPage)) {
-        setCurrentPage('daftar-draf');
-        localStorage.setItem('rri_editools_page', 'daftar-draf');
+        setCurrentPage('ringkasan');
+        localStorage.setItem('rri_editools_page', 'ringkasan');
       }
 
       showToast(
@@ -203,7 +203,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     // Reset default user ke editor agar tidak ada sisa hak akses admin
     const defaultEditor = users.find((u) => u.role === 'editor') || mockUsers[1];
     setCurrentUser(defaultEditor);
-    setCurrentPage('daftar-draf');
+    setCurrentPage('ringkasan');
     showToast('Anda telah berhasil keluar dari sistem.', 'info');
   };
 
