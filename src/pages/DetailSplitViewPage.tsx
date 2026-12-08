@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MobilePaneSwitch, MobilePane } from '../components/detail-split/MobilePaneSwitch';
 import { useApp } from '../context/AppContext';
 import { FindingItem } from '../types';
 import { DetailHeaderNav } from '../components/detail-split/DetailHeaderNav';
@@ -26,6 +27,9 @@ export const DetailSplitViewPage: React.FC = () => {
   const [isStyleGuideModalOpen, setIsStyleGuideModalOpen] = useState(false);
 
   // Sub-filter for SEO vs AI-Search inside SEO tab
+  // Mobile: tampilkan salah satu panel (Temuan atau Naskah) agar tidak perlu scroll panjang
+  const [mobilePane, setMobilePane] = useState<MobilePane>('temuan');
+
   const [seoSubFilter, setSeoSubFilter] = useState<'Semua' | 'SEO' | 'AI-Search'>('Semua');
 
   const activeStyleGuide = styleGuides.find((sg) => sg.isActive) || styleGuides[0];
@@ -52,16 +56,22 @@ export const DetailSplitViewPage: React.FC = () => {
   // Handle clicking a finding card -> select and smooth-scroll to relevant text in right column
   const handleFindingClick = (finding: FindingItem) => {
     setSelectedFindingId(finding.id);
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      setMobilePane('naskah');
+    }
     let targetId = `art-p-${finding.paragraphIndex ?? 1}`;
     if (finding.id === 'f-seo-1') {
       targetId = 'art-p-1';
     } else if (finding.id === 'f-seo-2' || finding.id === 'f-seo-4' || finding.id === 'f-ais-1') {
       targetId = 'art-p-1-lead';
     }
-    const targetEl = document.getElementById(targetId);
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    // Beri waktu panel naskah tampil dulu (mobile) sebelum menggulir ke teks terkait
+    setTimeout(() => {
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 60);
   };
 
   const kemiripanCount = activeDraft.findings.filter((f) => f.category === 'kemiripan').length;
@@ -106,6 +116,8 @@ export const DetailSplitViewPage: React.FC = () => {
         seoCount={seoCount}
       />
 
+      <MobilePaneSwitch pane={mobilePane} onChange={setMobilePane} findingsCount={currentTabFindings.length} />
+
       {/* MAIN SPLIT-VIEW: KIRI = DAFTAR TEMUAN (5 COLS), KANAN = DRAFT BERITA (7 COLS) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <DetailFindingsColumn
@@ -118,11 +130,13 @@ export const DetailSplitViewPage: React.FC = () => {
           seoSubFilter={seoSubFilter}
           setSeoSubFilter={setSeoSubFilter}
           totalSeoCount={seoCount}
+          className={mobilePane === 'naskah' ? 'hidden lg:flex' : ''}
         />
 
         <DetailArticleColumn
           activeTab={activeTab}
           selectedFindingId={selectedFindingId}
+          className={mobilePane === 'temuan' ? 'hidden lg:flex' : ''}
         />
       </div>
 

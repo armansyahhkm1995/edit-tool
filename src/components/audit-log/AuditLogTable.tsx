@@ -9,7 +9,30 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({ logs }) => {
   return (
     <div>
       {/* Table Content (Exact 4 columns: Waktu, Pengguna & Peran, Kategori, Detail Aktivitas) */}
-      <div className="overflow-x-auto">
+      <div className="sm:hidden border-t border-slate-200 divide-y divide-slate-100">
+        {logs.length > 0 ? (
+          logs.map((log) => (
+            <div key={log.id} className="p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-semibold text-xs text-slate-900">{log.timestamp}</p>
+                  <p className="text-[11px] text-slate-400">{log.timezone}</p>
+                </div>
+                <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 rounded-full px-2 py-0.5">{log.category}</span>
+              </div>
+              <p className="mt-2 text-xs text-slate-800 leading-relaxed">{log.detail}</p>
+              <p className="mt-1.5 text-[11px] text-slate-500">{log.userName} · {log.userRole}</p>
+            </div>
+          ))
+        ) : (
+          <div className="py-12 text-center text-slate-500">
+            <p className="font-semibold text-slate-700">Log tidak ditemukan</p>
+            <p className="text-xs mt-1">Coba sesuaikan kata kunci atau filter</p>
+          </div>
+        )}
+      </div>
+
+      <div className="hidden sm:block overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50/70 border-b border-slate-200 text-xs font-semibold text-slate-600">
             <tr>

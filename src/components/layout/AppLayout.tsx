@@ -104,7 +104,7 @@ export const AppLayout: React.FC = () => {
       <div className="flex-1 flex flex-col min-w-0">
         <Header onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 lg:overflow-y-auto">
           {renderCurrentPage()}
         </main>
       </div>

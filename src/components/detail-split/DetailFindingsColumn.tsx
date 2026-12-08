@@ -13,6 +13,7 @@ interface DetailFindingsColumnProps {
   setSeoSubFilter: (filter: 'Semua' | 'SEO' | 'AI-Search') => void;
   totalSeoCount: number;
   isRiwayat?: boolean;
+  className?: string;
 }
 
 export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
@@ -26,6 +27,7 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
   setSeoSubFilter,
   totalSeoCount,
   isRiwayat = false,
+  className = '',
 }) => {
   // Severity filter state: Semua | Tinggi | Sedang | Rendah
   const [severityFilter, setSeverityFilter] = useState<'Semua' | FindingSeverity>('Semua');
@@ -77,7 +79,7 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
   );
 
   return (
-    <div className="lg:col-span-5 flex flex-col lg:h-[calc(100vh-250px)] lg:max-h-[calc(100vh-250px)] lg:min-h-[560px] lg:sticky lg:top-4 space-y-3.5">
+    <div className={`lg:col-span-5 flex flex-col lg:h-[calc(100vh-250px)] lg:max-h-[calc(100vh-250px)] lg:min-h-[560px] lg:sticky lg:top-4 space-y-3.5 ${className}`}>
       {/* TAB 1: KEMIRIPAN TEMUAN */}
       {activeTab === 'kemiripan' && (
         <div className="flex-1 flex flex-col min-h-0 space-y-3.5 animate-fade-in">

@@ -5,14 +5,16 @@ import { CheckCircle2 } from 'lucide-react';
 interface DetailArticleColumnProps {
   activeTab: FindingCategory;
   selectedFindingId: string | null;
+  className?: string;
 }
 
 export const DetailArticleColumn: React.FC<DetailArticleColumnProps> = ({
   activeTab,
   selectedFindingId,
+  className = '',
 }) => {
   return (
-    <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-xs flex flex-col overflow-hidden lg:h-[calc(100vh-250px)] lg:max-h-[calc(100vh-250px)] lg:min-h-[560px] lg:sticky lg:top-4">
+    <div className={`lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-xs flex flex-col overflow-hidden lg:h-[calc(100vh-250px)] lg:max-h-[calc(100vh-250px)] lg:min-h-[560px] lg:sticky lg:top-4 ${className}`}>
       {/* Card Header */}
       <div className="shrink-0 p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-white z-10">
         <div>

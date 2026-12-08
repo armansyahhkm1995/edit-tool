@@ -10,6 +10,7 @@ import { DRAFT_VERSIONS_DATA } from './riwayatData';
 import { DetailTabBar } from '../detail-split/DetailTabBar';
 import { DetailFindingsColumn } from '../detail-split/DetailFindingsColumn';
 import { DetailArticleColumn } from '../detail-split/DetailArticleColumn';
+import { MobilePaneSwitch, MobilePane } from '../detail-split/MobilePaneSwitch';
 import { BukuGayaTextModal } from '../modals/BukuGayaTextModal';
 
 interface RiwayatSplitDetailViewProps {
@@ -30,6 +31,7 @@ export const RiwayatSplitDetailView: React.FC<RiwayatSplitDetailViewProps> = ({
   const { styleGuides } = useApp();
   const [activeTab, setActiveTab] = useState<FindingCategory>('kemiripan');
   const [selectedFindingId, setSelectedFindingId] = useState<string | null>(null);
+  const [mobilePane, setMobilePane] = useState<MobilePane>('temuan');
   const [seoSubFilter, setSeoSubFilter] = useState<'Semua' | 'SEO' | 'AI-Search'>('Semua');
   const [isStyleGuideModalOpen, setIsStyleGuideModalOpen] = useState(false);
 
@@ -71,10 +73,15 @@ export const RiwayatSplitDetailView: React.FC<RiwayatSplitDetailViewProps> = ({
     ) {
       targetId = 'art-p-1-lead';
     }
-    const targetEl = document.getElementById(targetId);
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      setMobilePane('naskah');
     }
+    setTimeout(() => {
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 60);
   };
 
   const displayTitle = selectedHistory?.draftTitle || activeDraft.title;
@@ -240,6 +247,8 @@ export const RiwayatSplitDetailView: React.FC<RiwayatSplitDetailViewProps> = ({
         seoCount={seoCount}
       />
 
+      <MobilePaneSwitch pane={mobilePane} onChange={setMobilePane} findingsCount={currentTabFindings.length} />
+
       {/* MAIN SPLIT-VIEW: KIRI = DAFTAR TEMUAN (5 COLS), KANAN = DRAFT BERITA (7 COLS) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <DetailFindingsColumn
@@ -253,11 +262,13 @@ export const RiwayatSplitDetailView: React.FC<RiwayatSplitDetailViewProps> = ({
           setSeoSubFilter={setSeoSubFilter}
           totalSeoCount={seoCount}
           isRiwayat={true}
+          className={mobilePane === 'naskah' ? 'hidden lg:flex' : ''}
         />
 
         <DetailArticleColumn
           activeTab={activeTab}
           selectedFindingId={selectedFindingId}
+          className={mobilePane === 'temuan' ? 'hidden lg:flex' : ''}
         />
       </div>
 

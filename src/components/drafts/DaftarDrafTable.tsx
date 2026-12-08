@@ -21,8 +21,49 @@ export const DaftarDrafTable: React.FC<DaftarDrafTableProps> = ({
 }) => {
   return (
     <div>
-      {/* Table */}
-      <div className="overflow-x-auto">
+      {/* Mobile: daftar kartu */}
+      <div className="sm:hidden border-t border-slate-200 divide-y divide-slate-100">
+        {drafts.length > 0 ? (
+          drafts.map((draft) => (
+            <button
+              key={draft.id}
+              type="button"
+              onClick={() => onOpenDetail(draft)}
+              className="w-full text-left p-4 active:bg-slate-50 cursor-pointer"
+            >
+              <p className="font-semibold text-slate-900 text-sm leading-snug">{draft.title}</p>
+              <p className="text-xs text-slate-500 mt-1">{draft.journalist}</p>
+              <div className="mt-2.5 flex items-center justify-between gap-2">
+                <span
+                  className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+                    draft.cmsStatus === 'Publish'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : draft.cmsStatus === 'Pending'
+                      ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                      : draft.cmsStatus === 'Review'
+                      ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                      : 'bg-slate-100 text-slate-700 border border-slate-300'
+                  }`}
+                >
+                  {draft.cmsStatus || 'Draft'}
+                </span>
+                <span className="text-xs text-slate-500">{draft.updatedAt}</span>
+              </div>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1866EF]">
+                <Pencil className="w-3.5 h-3.5" /> Periksa Draft
+              </span>
+            </button>
+          ))
+        ) : (
+          <div className="py-12 text-center text-slate-500">
+            <p className="font-semibold text-slate-700">Tidak ada draft berita yang cocok</p>
+            <p className="text-xs mt-1">Coba sesuaikan kata kunci pencarian atau filter status</p>
+          </div>
+        )}
+      </div>
+
+      {/* Table (tablet/desktop) */}
+      <div className="hidden sm:block overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50/70 border-y border-slate-200 text-xs font-semibold text-slate-600">
             <tr>
@@ -102,7 +143,7 @@ export const DaftarDrafTable: React.FC<DaftarDrafTableProps> = ({
       </div>
 
       {/* Pagination Footer */}
-      <div className="p-4 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+      <div className="p-4 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 flex-wrap">
         <div className="flex items-center gap-2">
           <span>
             Menampilkan <span className="font-semibold text-slate-800">1-{drafts.length}</span> dari{' '}
@@ -114,7 +155,7 @@ export const DaftarDrafTable: React.FC<DaftarDrafTableProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 flex-wrap justify-center">
           <button
             onClick={() => onPageChange(Math.max(1, currentPageNum - 1))}
             disabled={currentPageNum === 1}
