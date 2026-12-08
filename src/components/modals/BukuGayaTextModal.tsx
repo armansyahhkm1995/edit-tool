@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Search, BookOpen } from 'lucide-react';
 import { StyleGuideVersion } from '../../types';
 
@@ -15,30 +16,10 @@ export const BukuGayaTextModal: React.FC<BukuGayaTextModalProps> = ({
   styleGuide,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterTab, setFilterTab] = useState<'all' | 'hal60' | 'kaidah'>('all');
 
   const filteredArticles = useMemo(() => {
     if (!styleGuide) return [];
     return styleGuide.articles.filter((art) => {
-      // Tab filter
-      if (filterTab === 'hal60') {
-        const isHal60 =
-          art.chapter.includes('HALAMAN 60') ||
-          art.chapter.includes('HAL. 60') ||
-          art.chapter.includes('V.6.k') ||
-          art.chapter.includes('V.7') ||
-          art.chapter.includes('V.8') ||
-          art.chapter.includes('V.9') ||
-          art.chapter.includes('V.10') ||
-          art.chapter.includes('V.11') ||
-          art.chapter.includes('V.12') ||
-          art.chapter.includes('V.14') ||
-          art.chapter.includes('V.15');
-        if (!isHal60) return false;
-      } else if (filterTab === 'kaidah') {
-        if (!art.chapter.includes('V.1 - V.5')) return false;
-      }
-
       // Search query filter
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase();
@@ -47,20 +28,20 @@ export const BukuGayaTextModal: React.FC<BukuGayaTextModalProps> = ({
         art.content.toLowerCase().includes(q)
       );
     });
-  }, [styleGuide, searchQuery, filterTab]);
+  }, [styleGuide, searchQuery]);
 
   if (!isOpen || !styleGuide) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+  return createPortal(
+    <div className="fixed top-16 bottom-0 right-0 left-0 lg:left-[260px] z-40 flex items-center justify-center p-3 sm:p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
+        className="absolute inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
       {/* Center Modal Dialog */}
-      <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-fade-in z-10">
+      <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full max-h-full flex flex-col overflow-hidden animate-fade-in z-10">
         {/* Header */}
         <div className="p-5 sm:p-6 border-b border-slate-100 flex items-start justify-between bg-white shrink-0">
           <div className="space-y-1.5 max-w-xl">
@@ -74,12 +55,6 @@ export const BukuGayaTextModal: React.FC<BukuGayaTextModalProps> = ({
                   Arsip / Non-aktif
                 </span>
               )}
-              <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
-                {styleGuide.version}
-              </span>
-              <span className="text-[11px] text-blue-700 font-semibold bg-blue-50 px-2 py-0.5 rounded-md">
-                KBRN · RRI.CO.ID
-              </span>
             </div>
 
             <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
@@ -87,7 +62,7 @@ export const BukuGayaTextModal: React.FC<BukuGayaTextModalProps> = ({
             </h2>
 
             <p className="text-xs text-slate-500">
-              {styleGuide.pageCount} Halaman · {styleGuide.lineCount.toLocaleString('id-ID')} Baris Aturan Terverifikasi · {styleGuide.uploadedBy}
+              {styleGuide.pageCount} Halaman · {styleGuide.lineCount.toLocaleString('id-ID')} Baris Aturan Terverifikasi
             </p>
           </div>
 
@@ -112,43 +87,6 @@ export const BukuGayaTextModal: React.FC<BukuGayaTextModalProps> = ({
               className="w-full pl-9 pr-4 py-2 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             />
           </div>
-
-          {/* Quick Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 text-xs">
-            <button
-              type="button"
-              onClick={() => setFilterTab('all')}
-              className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
-                filterTab === 'all'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Semua Ekstraksi ({styleGuide.articles.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterTab('hal60')}
-              className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
-                filterTab === 'hal60'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Mulai Hal. 60 (Peraturan Operasional Inti)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterTab('kaidah')}
-              className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
-                filterTab === 'kaidah'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              Bab V.1–V.5 (5 Standar Straight News)
-            </button>
-          </div>
         </div>
 
         {/* Modal Body with Chapter Cards */}
@@ -170,11 +108,6 @@ export const BukuGayaTextModal: React.FC<BukuGayaTextModalProps> = ({
                       {art.chapter}
                     </h3>
                   </div>
-                  {art.chapter.includes('HALAMAN 60') || art.chapter.includes('HAL. 60') ? (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
-                      Hal. 60+
-                    </span>
-                  ) : null}
                 </div>
 
                 <div className="text-xs text-slate-700 whitespace-pre-line leading-relaxed font-sans">
@@ -188,7 +121,7 @@ export const BukuGayaTextModal: React.FC<BukuGayaTextModalProps> = ({
         {/* Footer */}
         <div className="p-4 border-t border-slate-100 flex items-center justify-between bg-white shrink-0">
           <p className="text-[11px] text-slate-400">
-            Sumber: Buku Gaya Pedoman Penulisan Berita KBRN RRI (Direktorat Program dan Produksi 2026)
+            Hasil ekstraksi otomatis dari dokumen yang diunggah
           </p>
           <button
             type="button"
@@ -199,6 +132,7 @@ export const BukuGayaTextModal: React.FC<BukuGayaTextModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

@@ -682,7 +682,7 @@ export const mockStyleGuideVersions: StyleGuideVersion[] = [
     lineCount: 1850,
     articles: [
       {
-        chapter: 'BAB V.6.k: PEMILIHAN KATA BAKU KBBI (HALAMAN 60)',
+        chapter: 'BAB V.6.k: PEMILIHAN KATA BAKU KBBI',
         content: `Biasakan menggunakan kata yang sudah baku. Jika bingung membedakan mana kata yang baku dan tidak baku, wajib merujuk ke Kamus Besar Bahasa Indonesia (KBBI) versi daring ataupun cetak.
 
 Daftar Standardisasi Kata Baku vs Tidak Baku:
@@ -694,7 +694,7 @@ Daftar Standardisasi Kata Baku vs Tidak Baku:
 • daring / dalam jaringan (baku) — online (hindari istilah asing jika ada padanan Indonesianya).`,
       },
       {
-        chapter: 'BAB V.7: PEDOMAN PENULISAN KUTIPAN BERITA (HALAMAN 60–62)',
+        chapter: 'BAB V.7: PEDOMAN PENULISAN KUTIPAN BERITA',
         content: `1. Kutipan Pernyataan Langsung: Digunakan untuk menyatakan keaslian ucapan narasumber atau memberikan variasi agar berita lebih hidup.
 Contoh: "Ketika kami mau berangkat ke lapangan, ternyata ada kabar stadion belum siap digunakan," ujar Shin Tae-yong, kecewa.
 
@@ -707,7 +707,7 @@ Contoh: "Ketika kami mau berangkat ke lapangan, ternyata ada kabar stadion belum
 • Contoh Benar: "..., kita harus memprioritaskan kebutuhan dalam negeri," katanya, menegaskan. / "...saya masih menunggu arahan," katanya, mengakhiri. / "...," ujarnya. / "...," ucapnya.`,
       },
       {
-        chapter: 'BAB V.8: PEDOMAN PENULISAN GABUNGAN KATA & BENTUK TERIKAT (HALAMAN 62–63)',
+        chapter: 'BAB V.8: PEDOMAN PENULISAN GABUNGAN KATA & BENTUK TERIKAT',
         content: `1. Gabungan Kata Tidak Terikat Ditulis Terpisah: Baik kata pertama maupun kedua dapat berdiri mandiri tanpa harus terikat.
 Contoh: kerja sama, sepak bola, terima kasih, jati diri, rumah sakit, bulu tangkis, puting beliung, duta besar, simpang lima, cendera mata, persegi panjang, mata acara.
 
@@ -724,7 +724,7 @@ Contoh: dialihfungsikan, dipertanggungjawabkan, dianaktirikan.
 Contoh: adidaya, multifungsi, antarpulau, pascabencana, pascalepas landas, pascapeluncuran, swakelola, semifinal, serbaguna.`,
       },
       {
-        chapter: 'BAB V.9: IDENTITAS SUBJEK BERITA, GELAR & PERKARA HUKUM (HALAMAN 63–65)',
+        chapter: 'BAB V.9: IDENTITAS SUBJEK BERITA, GELAR & PERKARA HUKUM',
         content: `1. Ejaan Nama Asli: Identitas subjek berita atau nama orang ditulis penuh sesuai ejaan yang biasa dipakai pemilik nama.
 • Contoh Salah: Wapres Yusuf Kala / Pelatih Persib Jajang Nurjaman.
 • Contoh Benar: Wapres Jusuf Kalla / Pelatih Persib Djadjang Nurdjaman.
@@ -740,7 +740,7 @@ Contoh: adidaya, multifungsi, antarpulau, pascabencana, pascalepas landas, pasca
 4. Subjek Tersangkut Kasus Hukum: Penyebutan identitas subjek berita yang sedang tersangkut masalah hukum hanya diberikan inisial (contoh: SWA, DPA, MRD), kecuali nama yang bersangkutan sudah diungkap secara resmi oleh institusi berwenang atau sudah memiliki kekuatan hukum mengikat. Korban asusila dan anak di bawah umur mutlak dirahasiakan dengan inisial.`,
       },
       {
-        chapter: 'BAB V.10: PEDOMAN PENULISAN NAMA TEMPAT & WILAYAH (HALAMAN 65)',
+        chapter: 'BAB V.10: PEDOMAN PENULISAN NAMA TEMPAT & WILAYAH',
         content: `1. Nama Lokasi: Nama lokasi atau tempat kejadian boleh dituliskan secara lengkap dengan mempertimbangkan bobot berita.
 Contoh: Kediaman Wali Kota Cimahi nonaktif di Jalan Sariasih IV, Kecamatan Sukasari, Kota Bandung, tampak sepi setelah digeledah KPK, Kamis 6 Juni 2022 malam.
 
@@ -750,7 +750,7 @@ Contoh:
 • "...Cimahi, kota kecil di sebelah barat Bandung."`,
       },
       {
-        chapter: 'BAB V.11: PEDOMAN PENULISAN BILANGAN, ANGKA & LAMBANG PERSEN (HALAMAN 65–68)',
+        chapter: 'BAB V.11: PEDOMAN PENULISAN BILANGAN, ANGKA & LAMBANG PERSEN',
         content: `1. Bilangan Satu Kata Ditulis Huruf: Bilangan dalam draft berita yang dapat dinyatakan dengan satu kata ditulis dengan huruf (misal: sampai tiga kali, sembilan ribu butir), kecuali jika berupa paparan atau perincian statistik (contoh: Di antara 72 anggota yang hadir, 52 orang menyatakan setuju, 15 tidak setuju, dan 5 abstain).
 
 2. Bilangan Taksiran / Perkiraan: Ditulis dengan huruf (misal: ribuan ayam, jutaan massa, lebih dari 4 ribu bebek).
@@ -771,21 +771,21 @@ Contoh: "...hanya naik delapan persen pada musim panen", "Hanya 55 persen warga 
 7. Bilangan Desimal: Ditulis menggunakan tanda koma, bukan titik (contoh: 4,5 kg, 30,5 km, 4,9 skala Richter).`,
       },
       {
-        chapter: 'BAB V.12: KETENTUAN FOTO PENDUKUNG & FORMAT CAPTION (HALAMAN 68)',
+        chapter: 'BAB V.12: KETENTUAN FOTO PENDUKUNG & FORMAT CAPTION',
         content: `1. Kewajiban Foto: Setiap berita harus dilengkapi foto atau ilustrasi visual aktual untuk menambah daya tarik dan melengkapi informasi.
 2. Hak Cipta: Sedapat mungkin foto karya RRI sendiri. Jika dari sumber lain, wajib dicantumkan pemilik hak cipta foto.
 3. Format Keterangan Foto (Caption): Maksimal 2 kalimat, mengandung unsur 4W (what, who, where, when) dan tanggal pengambilan foto. Pada akhir keterangan foto dicantumkan sumber atribusi.
 Contoh: Polisi berjaga untuk mengarahkan kendaraan saat penerapan aturan ganjil-genap di Jalan Gatot Soebroto, Jakarta Selatan, Kamis 12 Mei 2022. (Foto: Antara/Reno Esmir) / (Foto: RRI/M. Kusnaeni).`,
       },
       {
-        chapter: 'BAB V.14: PEDOMAN PENULISAN TAG BERITA & KATEGORI CMS (HALAMAN 69–70)',
+        chapter: 'BAB V.14: PEDOMAN PENULISAN TAG BERITA & KATEGORI CMS',
         content: `1. Definisi Tag: Kata atau frasa deskriptif yang melekat pada artikel untuk mengelompokkan konten berdasarkan topik spesifik, membantu pembaca menemukan berita serupa, dan meningkatkan visibilitas konten (SEO) di mesin pencari.
 2. Perbedaan Tag vs Kategori dalam CMS:
 • Kategori: Lebih luas dan hierarkis (contoh: Olahraga, Berita Politik, Ekonomi).
 • Tag: Lebih spesifik dan detail (contoh: "Satelit Nusantara 3", "Biak Numfor", "Internet 5G", "BRIN", "Pemilu 2024").`,
       },
       {
-        chapter: 'BAB V.15: PENGGUNAAN ARTIFICIAL INTELLIGENCE (AI) (HALAMAN 70–72)',
+        chapter: 'BAB V.15: PENGGUNAAN ARTIFICIAL INTELLIGENCE (AI)',
         content: `Prinsip Dasar:
 1. Akuntabilitas Manusia: Segala bentuk karya jurnalistik yang diproduksi dengan bantuan AI tetap di bawah tanggung jawab penuh jurnalis dan editor.
 2. Akurasi & Verifikasi: Konten AI wajib diverifikasi secara manual oleh jurnalis.
@@ -803,7 +803,7 @@ Penulis dan editor wajib bersikap terbuka dengan menyertakan catatan di akhir be
 (Mengacu pada Peraturan Dewan Pers Nomor 1 Tahun 2025 Tentang Pedoman Penggunaan Kecerdasan Buatan dalam Karya Jurnalistik).`,
       },
       {
-        chapter: 'BAB V.1 - V.5: KAIDAH STRAIGHT NEWS KBRN (5 ATURAN EMAS) (HALAMAN 51–55)',
+        chapter: 'BAB V.1 - V.5: KAIDAH STRAIGHT NEWS KBRN (5 ATURAN EMAS)',
         content: `5 Standar Emas Penulisan Straight News KBRN:
 • 70 : Maksimal karakter huruf dalam judul berita (aktif, menarik, tanpa tanda titik di akhir).
 • 2 : Jumlah kalimat dalam satu alinea (terdiri atas 2-3 kalimat pendek).
@@ -817,7 +817,7 @@ Awal penulisan berita wajib diawali identitas:
 Contoh: RRI.CO.ID, Jakarta - Komisi Pemberantasan Korupsi menangkap mantan Bupati...`,
       },
       {
-        chapter: 'BAB VI & LAMPIRAN: KETENTUAN TAMBAHAN & PUEBI (HALAMAN 72–75)',
+        chapter: 'BAB VI & LAMPIRAN: KETENTUAN TAMBAHAN & PUEBI',
         content: `Hal-hal yang belum diatur dalam pedoman Buku Gaya ini selanjutnya mengikuti aturan baku dalam:
 1. Peraturan Kementerian Pendidikan dan Kebudayaan Nomor 50 Tahun 2015 tentang Pedoman Umum Ejaan Bahasa Indonesia (PUEBI).
 2. Kode Etik Jurnalistik (KEJ) Dewan Pers.
