@@ -1,4 +1,5 @@
 import React from 'react';
+import { MobilePagination } from '../common/MobilePagination';
 import { WhitelistSource } from '../../types';
 import { Globe, Pencil, Trash2, ChevronDown } from 'lucide-react';
 
@@ -137,7 +138,8 @@ export const WhitelistTable: React.FC<WhitelistTableProps> = ({
       </div>
 
       {/* Pagination Footer */}
-      <div className="p-4 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
+      <MobilePagination summary="Menampilkan 1-5 dari 42 data" totalPages={10} />
+      <div className="p-4 border-t border-slate-200 bg-white hidden sm:flex sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
         <div className="flex items-center gap-2">
           <span>
             {isAdded

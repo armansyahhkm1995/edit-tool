@@ -1,4 +1,5 @@
 import React from 'react';
+import { MobilePagination } from '../common/MobilePagination';
 import { CMSDraft } from '../../types';
 import { Pencil, ChevronDown } from 'lucide-react';
 
@@ -143,7 +144,8 @@ export const DaftarDrafTable: React.FC<DaftarDrafTableProps> = ({
       </div>
 
       {/* Pagination Footer */}
-      <div className="p-4 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 flex-wrap">
+      <MobilePagination summary={`Menampilkan 1-${drafts.length} dari ${totalItems} data`} totalPages={totalPages} page={currentPageNum} onPageChange={onPageChange} />
+      <div className="p-4 border-t border-slate-200 bg-white hidden sm:flex sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 flex-wrap">
         <div className="flex items-center gap-2">
           <span>
             Menampilkan <span className="font-semibold text-slate-800">1-{drafts.length}</span> dari{' '}

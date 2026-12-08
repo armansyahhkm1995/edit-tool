@@ -57,7 +57,7 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
 
   // Severity Filter Dropdown placed at the subheader position
   const renderSeverityFilter = (ariaLabel: string) => (
-    <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full sm:w-auto">
       <span className="text-[11px] text-slate-400 hidden sm:inline">
         Klik temuan untuk sorot teks
       </span>
@@ -75,6 +75,16 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
         </select>
         <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
       </div>
+      <button
+        type="button"
+        onClick={() => {
+          setSeverityFilter('Semua');
+          setSeoSubFilter('Semua');
+        }}
+        className="sm:hidden w-full px-4 py-2 text-xs font-medium border border-red-200 text-red-500 bg-white hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+      >
+        Bersihkan Filter
+      </button>
     </div>
   );
 

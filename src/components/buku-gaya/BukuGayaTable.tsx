@@ -1,4 +1,5 @@
 import React from 'react';
+import { MobilePagination } from '../common/MobilePagination';
 import { StyleGuideVersion } from '../../types';
 import { Eye, ChevronDown } from 'lucide-react';
 
@@ -134,7 +135,8 @@ export const BukuGayaTable: React.FC<BukuGayaTableProps> = ({
       </div>
 
       {/* Pagination Footer */}
-      <div className="p-4 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
+      <MobilePagination summary="Menampilkan 1-5 dari 42 data" totalPages={10} />
+      <div className="p-4 border-t border-slate-200 bg-white hidden sm:flex sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
         <div className="flex items-center gap-2">
           <span>Menampilkan 1-5 dari 42 data</span>
           <div className="relative">

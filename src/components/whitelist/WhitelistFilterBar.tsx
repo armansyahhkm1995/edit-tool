@@ -46,6 +46,17 @@ export const WhitelistFilterBar: React.FC<WhitelistFilterBarProps> = ({
           <option value="URL">URL Spesifik</option>
         </select>
       </div>
+      {/* Bersihkan Filter (mobile) */}
+      <button
+        type="button"
+        onClick={() => {
+          setSearchTerm('');
+          setTypeFilter('');
+        }}
+        className="sm:hidden w-full px-4 py-2 text-sm font-medium border border-red-200 text-red-500 bg-white hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+      >
+        Bersihkan Filter
+      </button>
     </div>
   );
 };
