@@ -68,6 +68,8 @@ export const toastCatalog: ToastCatalogEntry[] = [
   // ===== Manajemen Pengguna =====
   { id: 'um-1', module: 'Manajemen Pengguna', type: 'success', toastModule: 'Modul Manajemen Pengguna', message: 'Pengguna baru berhasil ditambahkan ke dalam sistem', trigger: 'Simpan pada modal Tambah Pengguna.', exists: true },
   { id: 'um-2', module: 'Manajemen Pengguna', type: 'success', toastModule: 'Modul Manajemen Pengguna', message: 'Peran dan hak akses pengguna berhasil diperbarui', trigger: 'Simpan pada modal Edit Pengguna.', exists: true },
+  { id: 'um-dup1', module: 'Manajemen Pengguna', type: 'error', toastModule: 'Modul Manajemen Pengguna', message: 'NIP 198804122015031001 sudah terdaftar pada pengguna lain.', trigger: 'Simpan pada modal Tambah/Edit Pengguna dengan NIP yang sudah dipakai.', exists: true },
+  { id: 'um-dup2', module: 'Manajemen Pengguna', type: 'error', toastModule: 'Modul Manajemen Pengguna', message: 'Email admin123@rri.co.id sudah terdaftar pada pengguna lain.', trigger: 'Simpan pada modal Tambah/Edit Pengguna dengan email yang sudah dipakai.', exists: true },
   { id: 'um-3', module: 'Manajemen Pengguna', type: 'warning', toastModule: 'Modul Manajemen Pengguna', message: 'Pengguna Hendro Wijaya telah dinonaktifkan', trigger: 'Akun dinonaktifkan.', exists: true },
   { id: 'um-4', module: 'Manajemen Pengguna', type: 'success', toastModule: 'Modul Manajemen Pengguna', message: 'Pengguna Hendro Wijaya berhasil diaktifkan kembali', trigger: 'Akun diaktifkan kembali.', exists: true },
   { id: 'um-5', module: 'Manajemen Pengguna', type: 'success', toastModule: 'Modul Manajemen Pengguna', message: 'Pengguna Hendro Wijaya berhasil dihapus dari sistem', trigger: 'Konfirmasi hapus pengguna.', exists: true },

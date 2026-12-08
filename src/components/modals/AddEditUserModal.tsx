@@ -5,7 +5,8 @@ import { User } from '../../types';
 interface AddEditUserModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (name: string, email: string, role: 'admin' | 'editor', password: string) => void;
+  /** Mengembalikan false bila simpan ditolak (mis. NIP ganda); modal tetap terbuka. */
+  onSave: (name: string, email: string, nip: string, role: 'admin' | 'editor', password: string) => boolean | void;
   editingUser?: User | null;
 }
 
@@ -17,6 +18,7 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
 }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [nip, setNip] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<'admin' | 'editor'>('editor');
@@ -25,10 +27,12 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
     if (editingUser) {
       setName(editingUser.name);
       setEmail(editingUser.email);
+      setNip(editingUser.nip ?? '');
       setRole(editingUser.role);
     } else {
       setName('');
       setEmail('');
+      setNip('');
       setRole('editor');
     }
     setPassword('');
@@ -39,9 +43,10 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim()) return;
+    if (!name.trim() || !email.trim() || !nip.trim()) return;
     if (!editingUser && password.length < 8) return;
-    onSave(name.trim(), email.trim(), role, password);
+    const saved = onSave(name.trim(), email.trim(), nip.trim(), role, password);
+    if (saved === false) return;
     onClose();
   };
 
@@ -88,6 +93,21 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Contoh: pengguna1@rri.co.id"
+              required
+              className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              NIP Pengguna <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={nip}
+              onChange={(e) => setNip(e.target.value.replace(/\D/g, ''))}
+              placeholder="Contoh: 198804122015031001"
               required
               className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             />

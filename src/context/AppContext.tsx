@@ -78,8 +78,8 @@ interface AppContextType {
   deleteAddedSource: (id: string) => void;
   setActiveStyleGuide: (id: string) => void;
   uploadStyleGuide: (filename: string) => void;
-  addUser: (name: string, email: string, role: 'admin' | 'editor', password: string) => void;
-  updateUser: (id: string, name: string, email: string, role: 'admin' | 'editor', password?: string) => void;
+  addUser: (name: string, email: string, nip: string, role: 'admin' | 'editor', password: string) => boolean;
+  updateUser: (id: string, name: string, email: string, nip: string, role: 'admin' | 'editor', password?: string) => boolean;
   deleteUser: (id: string) => void;
   toggleUserStatus: (id: string) => void;
   updateAIConfig: (config: Partial<AIProviderConfig>) => void;
@@ -503,35 +503,54 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     );
   };
 
-  const addUser = (name: string, email: string, role: 'admin' | 'editor', password: string) => {
+  /** NIP dan email harus unik karena keduanya dipakai untuk login. */
+  const validateUserIdentity = (email: string, nip: string, ignoreId?: string): boolean => {
+    const others = users.filter((u) => u.id !== ignoreId);
+    if (others.some((u) => u.nip === nip)) {
+      showToast(`NIP ${nip} sudah terdaftar pada pengguna lain.`, 'error', 'Modul Manajemen Pengguna');
+      return false;
+    }
+    if (others.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+      showToast(`Email ${email} sudah terdaftar pada pengguna lain.`, 'error', 'Modul Manajemen Pengguna');
+      return false;
+    }
+    return true;
+  };
+
+  const addUser = (name: string, email: string, nip: string, role: 'admin' | 'editor', password: string) => {
+    if (!validateUserIdentity(email, nip)) return false;
     const newUser: User = {
       id: `usr-${Date.now()}`,
       name,
       email,
       password,
       role,
-      nip: `19${Math.floor(1000000000000000 + Math.random() * 9000000000000000)}`,
+      nip,
       status: 'active',
     };
     setUsers((prev) => [...prev, newUser]);
     logActivity('Manajemen akun', `Menambahkan pengguna baru: ${name} (${role === 'admin' ? 'Administrator' : 'Editor'})`);
     showToast('Pengguna baru berhasil ditambahkan ke dalam sistem', 'success', 'Modul Manajemen Pengguna');
+    return true;
   };
 
   const updateUser = (
     id: string,
     name: string,
     email: string,
+    nip: string,
     role: 'admin' | 'editor',
     password?: string
   ) => {
+    if (!validateUserIdentity(email, nip, id)) return false;
     setUsers((prev) =>
       prev.map((u) =>
-        u.id === id ? { ...u, name, email, role, ...(password ? { password } : {}) } : u
+        u.id === id ? { ...u, name, email, nip, role, ...(password ? { password } : {}) } : u
       )
     );
     logActivity('Manajemen akun', `Memperbarui data pengguna: ${name} (${role === 'admin' ? 'Administrator' : 'Editor'})${password ? ', kata sandi diubah' : ''}`);
     showToast('Peran dan hak akses pengguna berhasil diperbarui', 'success', 'Modul Manajemen Pengguna');
+    return true;
   };
 
   const toggleUserStatus = (id: string) => {
