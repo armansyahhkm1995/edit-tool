@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import type { ImportedDraftRow } from '../utils/importDrafts';
+import type { ImportedPdfDraft } from '../utils/importPdf';
 import {
   User,
   CMSDraft,
@@ -84,8 +84,8 @@ interface AppContextType {
   toggleUserStatus: (id: string) => void;
   updateAIConfig: (config: Partial<AIProviderConfig>) => void;
   pullNewDraftsFromCMS: () => void;
-  /** Menambahkan draft dari file CSV/Excel (pengganti sementara sinkronisasi CMS). */
-  importDrafts: (rows: ImportedDraftRow[], fileName: string) => void;
+  /** Menambahkan draft dari file PDF artikel (pengganti sementara sinkronisasi CMS). */
+  importDrafts: (items: ImportedPdfDraft[]) => void;
   login: (identifier: string, password: string) => LoginResult;
   logout: () => void;
   /** Mencatat aktivitas pengguna aktif ke Audit Log. */
@@ -301,21 +301,24 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }, 1500);
   };
 
-  const importDrafts = (rows: ImportedDraftRow[], fileName: string) => {
+  const importDrafts = (items: ImportedPdfDraft[]) => {
     const base = Date.now();
-    const created: CMSDraft[] = rows.map((r, i) => ({
+    const actor = currentActor();
+    const now = new Date();
+    const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const stamp = `${pad(now.getDate())} ${bulan[now.getMonth()]} ${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const created: CMSDraft[] = items.map((it, i) => ({
       id: `draft-imp-${base}-${i}`,
       artCode: `ART-${String(base + i).slice(-5)}`,
-      title: r.title,
-      journalist: `${r.editor} | ${r.unit}`,
-      cmsStatus: r.status,
+      title: it.title,
+      journalist: actor.name,
+      cmsStatus: 'Draft',
       checkStatus: 'Belum Diperiksa',
-      updatedAt: r.createdAt,
-      wordCount: 0,
-      paragraphCount: 1,
-      contentParagraphs: [
-        { id: 1, text: 'Isi draft belum tersedia karena data diimpor dari file (hanya berisi judul, editor, satuan kerja, status, dan waktu dibuat).' },
-      ],
+      updatedAt: stamp,
+      wordCount: it.words,
+      paragraphCount: it.paragraphs.length,
+      contentParagraphs: it.paragraphs.map((text, k) => ({ id: k + 1, text })),
       similarityScore: 0,
       similarityLevel: 'Rendah',
       aiDetectionScore: 0,
@@ -323,8 +326,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       findings: [],
     }));
     setDrafts((prev) => [...created.reverse(), ...prev]);
-    logActivity('Sinkronisasi CMS', `Mengimpor ${rows.length} draft berita dari file ${fileName}`);
-    showToast(`Berhasil mengimpor ${rows.length} draft berita dari file`, 'success', 'Modul Daftar Draft');
+    const names = items.map((it) => it.fileName).join(', ');
+    logActivity('Sinkronisasi CMS', `Mengimpor ${items.length} draft berita dari file PDF: ${names}`);
+    showToast(`Berhasil mengimpor ${items.length} draft berita dari file PDF`, 'success', 'Modul Daftar Draft');
   };
 
   const pullNewDraftsFromCMS = () => {

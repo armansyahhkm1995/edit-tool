@@ -1,33 +1,27 @@
 import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Upload, FileSpreadsheet, Download, AlertCircle, CheckCircle2 } from 'lucide-react';
-import {
-  ImportedDraftRow,
-  ParsedImportRow,
-  TEMPLATE_CSV,
-  mapRows,
-  readImportFile,
-} from '../../utils/importDrafts';
+import { X, Upload, FileText, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { ImportedPdfDraft, readPdfArticle } from '../../utils/importPdf';
 
 interface ImportDraftModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onImport: (rows: ImportedDraftRow[], fileName: string) => void;
+  onImport: (items: ImportedPdfDraft[]) => void;
 }
 
 export const ImportDraftModal: React.FC<ImportDraftModalProps> = ({ isOpen, onClose, onImport }) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [fileName, setFileName] = useState('');
-  const [rows, setRows] = useState<ParsedImportRow[]>([]);
-  const [error, setError] = useState('');
+  const [items, setItems] = useState<ImportedPdfDraft[]>([]);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
   const [dragging, setDragging] = useState(false);
 
   if (!isOpen) return null;
 
   const reset = () => {
-    setFileName('');
-    setRows([]);
-    setError('');
+    setItems([]);
+    setErrors([]);
+    setLoading(false);
     if (inputRef.current) inputRef.current.value = '';
   };
 
@@ -36,52 +30,40 @@ export const ImportDraftModal: React.FC<ImportDraftModalProps> = ({ isOpen, onCl
     onClose();
   };
 
-  const handleFile = async (file: File) => {
-    reset();
-    setFileName(file.name);
-    try {
-      const raw = await readImportFile(file);
-      const result = mapRows(raw);
-      if (result.missing.length) {
-        setError(`Kolom wajib tidak ditemukan: ${result.missing.join(', ')}. Pastikan baris pertama berisi nama kolom.`);
-      } else if (result.rows.length === 0) {
-        setError('File tidak berisi data. Isi minimal satu baris di bawah nama kolom.');
-      } else {
-        setRows(result.rows);
+  const handleFiles = async (files: FileList | File[]) => {
+    const list = Array.from(files);
+    if (list.length === 0) return;
+    setLoading(true);
+    const ok: ImportedPdfDraft[] = [];
+    const bad: string[] = [];
+    for (const f of list) {
+      try {
+        ok.push(await readPdfArticle(f));
+      } catch (e) {
+        bad.push(`${f.name}: ${e instanceof Error ? e.message : 'File tidak dapat dibaca.'}`);
       }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'File tidak dapat dibaca.');
     }
+    setItems((prev) => [...prev, ...ok]);
+    setErrors(bad);
+    setLoading(false);
+    if (inputRef.current) inputRef.current.value = '';
   };
-
-  const downloadTemplate = () => {
-    const blob = new Blob([TEMPLATE_CSV], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'template_import_draft_berita.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const valid = rows.filter((r) => r.data);
-  const invalid = rows.filter((r) => r.error);
 
   const handleImport = () => {
-    if (valid.length === 0) return;
-    onImport(valid.map((r) => r.data!), fileName);
+    if (items.length === 0) return;
+    onImport(items);
     handleClose();
   };
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-xs" onClick={handleClose} />
-      <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+      <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
         <div className="p-5 border-b border-slate-100 flex items-start justify-between shrink-0">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Impor Draft Berita dari File</h2>
+            <h2 className="text-base font-bold text-slate-900">Impor Draft Berita dari PDF</h2>
             <p className="text-xs text-slate-500 mt-1">
-              Unggah file CSV atau Excel (.xlsx) berisi daftar draft berita. Data akan ditambahkan ke Daftar Draft Berita.
+              Unggah file PDF artikel. Judul dan isi artikel dibaca langsung dari PDF lalu ditambahkan ke Daftar Draft Berita.
             </p>
           </div>
           <button
@@ -103,8 +85,7 @@ export const ImportDraftModal: React.FC<ImportDraftModalProps> = ({ isOpen, onCl
             onDrop={(e) => {
               e.preventDefault();
               setDragging(false);
-              const f = e.dataTransfer.files?.[0];
-              if (f) handleFile(f);
+              handleFiles(e.dataTransfer.files);
             }}
             onClick={() => inputRef.current?.click()}
             className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${
@@ -114,92 +95,66 @@ export const ImportDraftModal: React.FC<ImportDraftModalProps> = ({ isOpen, onCl
             <input
               ref={inputRef}
               type="file"
-              accept=".csv,.xlsx"
+              accept=".pdf,application/pdf"
+              multiple
               className="hidden"
               onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) handleFile(f);
+                if (e.target.files) handleFiles(e.target.files);
               }}
             />
-            {fileName ? (
-              <div className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-800">
-                <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
-                {fileName}
+            {loading ? (
+              <div className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-700">
+                <Loader2 className="w-5 h-5 animate-spin text-blue-600" /> Membaca file PDF...
               </div>
             ) : (
               <>
                 <Upload className="w-7 h-7 text-slate-400 mx-auto" />
-                <p className="text-sm font-semibold text-slate-700 mt-2">Klik atau seret file ke sini</p>
-                <p className="text-xs text-slate-500 mt-1">Format yang didukung: .csv dan .xlsx</p>
+                <p className="text-sm font-semibold text-slate-700 mt-2">Klik atau seret file PDF ke sini</p>
+                <p className="text-xs text-slate-500 mt-1">
+                  PDF dengan teks terbaca (maks. 25 MB per file). Boleh memilih lebih dari satu file.
+                </p>
               </>
             )}
           </div>
 
-          <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
-            <p className="font-semibold text-slate-800">Kolom yang dibutuhkan (baris pertama = nama kolom):</p>
-            <p>
-              <b>Judul Draft Berita</b>, <b>Editor</b>, <b>Satuan Kerja</b>, <b>Status Artikel</b> (Draft / Pending / Review / Publish),{' '}
-              <b>Waktu Dibuat</b> (contoh: 08 Des 2026 09:30)
-            </p>
-            <button
-              type="button"
-              onClick={downloadTemplate}
-              className="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-700 font-semibold cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" /> Unduh template CSV
-            </button>
-          </div>
-
-          {error && (
-            <div className="flex items-start gap-2 text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
+          {errors.length > 0 && (
+            <div className="space-y-1.5">
+              {errors.map((er) => (
+                <div key={er} className="flex items-start gap-2 text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{er}</span>
+                </div>
+              ))}
             </div>
           )}
 
-          {rows.length > 0 && (
+          {items.length > 0 && (
             <div className="space-y-2">
-              <div className="flex items-center gap-3 text-xs font-semibold">
-                <span className="inline-flex items-center gap-1 text-emerald-700">
-                  <CheckCircle2 className="w-4 h-4" /> {valid.length} baris siap diimpor
-                </span>
-                {invalid.length > 0 && (
-                  <span className="inline-flex items-center gap-1 text-red-600">
-                    <AlertCircle className="w-4 h-4" /> {invalid.length} baris dilewati
-                  </span>
-                )}
-              </div>
-              <div className="border border-slate-200 rounded-lg overflow-x-auto max-h-56 overflow-y-auto">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-50 text-slate-600 sticky top-0">
-                    <tr>
-                      <th className="px-3 py-2">Baris</th>
-                      <th className="px-3 py-2">Judul</th>
-                      <th className="px-3 py-2">Editor | Satker</th>
-                      <th className="px-3 py-2">Status</th>
-                      <th className="px-3 py-2">Waktu Dibuat</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {rows.map((r) =>
-                      r.data ? (
-                        <tr key={r.line}>
-                          <td className="px-3 py-2 text-slate-400">{r.line}</td>
-                          <td className="px-3 py-2 max-w-[220px] truncate" title={r.data.title}>{r.data.title}</td>
-                          <td className="px-3 py-2 whitespace-nowrap">{r.data.editor} | {r.data.unit}</td>
-                          <td className="px-3 py-2">{r.data.status}</td>
-                          <td className="px-3 py-2 whitespace-nowrap">{r.data.createdAt}</td>
-                        </tr>
-                      ) : (
-                        <tr key={r.line} className="bg-red-50/60">
-                          <td className="px-3 py-2 text-slate-400">{r.line}</td>
-                          <td className="px-3 py-2 text-red-600" colSpan={4}>Dilewati: {r.error}</td>
-                        </tr>
-                      )
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                <CheckCircle2 className="w-4 h-4" /> {items.length} artikel siap diimpor
+              </span>
+              <ul className="border border-slate-200 rounded-lg divide-y divide-slate-100 max-h-64 overflow-y-auto">
+                {items.map((it, i) => (
+                  <li key={`${it.fileName}-${i}`} className="p-3 flex items-start gap-3">
+                    <FileText className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-slate-900 leading-snug">{it.title}</p>
+                      <p className="text-xs text-slate-500 mt-0.5 truncate">{it.fileName}</p>
+                      <p className="text-xs text-slate-500">
+                        {it.pages} halaman · {it.paragraphs.length} paragraf · {it.words} kata
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      title="Hapus dari daftar"
+                      onClick={() => setItems((prev) => prev.filter((_, k) => k !== i))}
+                      className="p-1 rounded text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer shrink-0"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
@@ -215,10 +170,10 @@ export const ImportDraftModal: React.FC<ImportDraftModalProps> = ({ isOpen, onCl
           <button
             type="button"
             onClick={handleImport}
-            disabled={valid.length === 0}
+            disabled={items.length === 0 || loading}
             className="px-4 py-2 text-xs font-semibold text-white bg-[#1866EF] rounded-lg hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
-            Impor {valid.length > 0 ? `${valid.length} Draft` : 'Draft'}
+            Impor {items.length > 0 ? `${items.length} Draft` : 'Draft'}
           </button>
         </div>
       </div>
