@@ -1,18 +1,20 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import { CMSDraft } from '../types';
-import { RotateCw } from 'lucide-react';
+import { RotateCw, Upload } from 'lucide-react';
+import { ImportDraftModal } from '../components/modals/ImportDraftModal';
 import { DaftarDrafFilterBar } from '../components/drafts/DaftarDrafFilterBar';
 import { DaftarDrafTable } from '../components/drafts/DaftarDrafTable';
 
 export const DaftarDrafPage: React.FC = () => {
-  const { drafts, setActiveDraft, setCurrentPage, pullNewDraftsFromCMS } = useApp();
+  const { drafts, setActiveDraft, setCurrentPage, pullNewDraftsFromCMS, importDrafts } = useApp();
 
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [currentPageNum, setCurrentPageNum] = useState(1);
   const itemsPerPage = 5;
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   // Real-time filtering
   const filteredDrafts = useMemo(() => {
@@ -44,7 +46,7 @@ export const DaftarDrafPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-blue-700 tracking-tight">
-            50 daftar draft berita CMS
+            {drafts.length} daftar draft berita CMS
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl leading-relaxed">
             Daftar antrean draft berita yang tersinkronisasi secara langsung dari CMS RRI. Pantau status
@@ -52,13 +54,22 @@ export const DaftarDrafPage: React.FC = () => {
           </p>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
         <button
           onClick={pullNewDraftsFromCMS}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1866EF] hover:bg-blue-700 text-white font-semibold text-sm transition-colors shadow-sm shrink-0 self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1866EF] hover:bg-blue-700 text-white font-semibold text-sm transition-colors shadow-sm cursor-pointer"
         >
           <RotateCw className="w-4 h-4" />
           <span>Tarik Draft Berita Baru dari CMS</span>
         </button>
+          <button
+            onClick={() => setIsImportOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition-colors shadow-sm cursor-pointer"
+          >
+            <Upload className="w-4 h-4" />
+            <span>Import CSV / Excel</span>
+          </button>
+        </div>
       </div>
 
       {/* Main Single Card: Search Bar + Filter + Table */}
@@ -80,6 +91,14 @@ export const DaftarDrafPage: React.FC = () => {
           onOpenDetail={handleOpenDetail}
         />
       </div>
+      <ImportDraftModal
+        isOpen={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+        onImport={(rows, name) => {
+          importDrafts(rows, name);
+          setCurrentPageNum(1);
+        }}
+      />
     </div>
   );
 };

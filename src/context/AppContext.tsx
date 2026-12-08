@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import type { ImportedDraftRow } from '../utils/importDrafts';
 import {
   User,
   CMSDraft,
@@ -83,6 +84,8 @@ interface AppContextType {
   toggleUserStatus: (id: string) => void;
   updateAIConfig: (config: Partial<AIProviderConfig>) => void;
   pullNewDraftsFromCMS: () => void;
+  /** Menambahkan draft dari file CSV/Excel (pengganti sementara sinkronisasi CMS). */
+  importDrafts: (rows: ImportedDraftRow[], fileName: string) => void;
   login: (identifier: string, password: string) => LoginResult;
   logout: () => void;
   /** Mencatat aktivitas pengguna aktif ke Audit Log. */
@@ -296,6 +299,32 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         'Modul Analisis & Detail Draf'
       );
     }, 1500);
+  };
+
+  const importDrafts = (rows: ImportedDraftRow[], fileName: string) => {
+    const base = Date.now();
+    const created: CMSDraft[] = rows.map((r, i) => ({
+      id: `draft-imp-${base}-${i}`,
+      artCode: `ART-${String(base + i).slice(-5)}`,
+      title: r.title,
+      journalist: `${r.editor} | ${r.unit}`,
+      cmsStatus: r.status,
+      checkStatus: 'Belum Diperiksa',
+      updatedAt: r.createdAt,
+      wordCount: 0,
+      paragraphCount: 1,
+      contentParagraphs: [
+        { id: 1, text: 'Isi draft belum tersedia karena data diimpor dari file (hanya berisi judul, editor, satuan kerja, status, dan waktu dibuat).' },
+      ],
+      similarityScore: 0,
+      similarityLevel: 'Rendah',
+      aiDetectionScore: 0,
+      aiDetectionLevel: 'Aman',
+      findings: [],
+    }));
+    setDrafts((prev) => [...created.reverse(), ...prev]);
+    logActivity('Sinkronisasi CMS', `Mengimpor ${rows.length} draft berita dari file ${fileName}`);
+    showToast(`Berhasil mengimpor ${rows.length} draft berita dari file`, 'success', 'Modul Daftar Draft');
   };
 
   const pullNewDraftsFromCMS = () => {
@@ -617,6 +646,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         toggleUserStatus,
         updateAIConfig,
         pullNewDraftsFromCMS,
+        importDrafts,
         login,
         logout,
         logActivity,
