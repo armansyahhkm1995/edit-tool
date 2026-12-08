@@ -75,6 +75,7 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
         </select>
         <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
       </div>
+      {activeTab === 'seo' && (
       <button
         type="button"
         onClick={() => {
@@ -85,6 +86,7 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
       >
         Bersihkan Filter
       </button>
+      )}
     </div>
   );
 
