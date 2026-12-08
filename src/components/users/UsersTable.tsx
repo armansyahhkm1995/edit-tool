@@ -23,7 +23,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50/70 border-b border-slate-200 text-xs font-semibold text-slate-600">
             <tr>
-              <th className="py-3 px-4 sm:px-6 font-semibold">Nama & Email</th>
+              <th className="py-3 px-4 sm:px-6 font-semibold">Nama, Email & NIP</th>
               <th className="py-3 px-4 font-semibold">Peran Akses</th>
               <th className="py-3 px-4 font-semibold">Status Akun</th>
               <th className="py-3 px-4 text-center font-semibold">Aksi</th>
@@ -48,7 +48,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                               <span className="text-slate-500 font-normal ml-1">(Anda)</span>
                             )}
                           </p>
-                          <p className="text-xs text-slate-500 font-mono mt-0.5">{user.email}</p>
+                          <p className="text-xs text-slate-500 font-mono mt-0.5">{user.email}{user.nip ? ` | ${user.nip}` : ""}</p>
                         </div>
                       </div>
                     </td>

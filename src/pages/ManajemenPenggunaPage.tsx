@@ -26,7 +26,8 @@ export const ManajemenPenggunaPage: React.FC = () => {
     return users.filter((u) => {
       const matchSearch =
         u.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        u.email.toLowerCase().includes(searchTerm.toLowerCase());
+        u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (u.nip ?? "").includes(searchTerm.trim());
 
       const matchRole = !roleFilter || u.role === roleFilter;
       const matchStatus = !statusFilter || u.status === statusFilter;
