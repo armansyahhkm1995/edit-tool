@@ -25,8 +25,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
 
   const getBreadcrumbTitle = () => {
     switch (currentPage) {
-      case 'ringkasan':
-        return 'Ringkasan Pemeriksaan';
       case 'daftar-draf':
         return 'Daftar Draft Berita';
       case 'detail-draf':
@@ -35,6 +33,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
         return 'Riwayat & Audit Pemeriksaan AI';
       case 'riwayat-detail':
         return 'Peluncuran Satelit Nusantara ...';
+      case 'sumber-ditambahkan':
+        return 'Daftar Sumber Ditambahkan';
       case 'sumber-pengecualian':
         return 'Daftar Sumber Dikecualikan (Whitelist)';
       case 'buku-gaya':

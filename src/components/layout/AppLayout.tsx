@@ -3,11 +3,11 @@ import { useApp } from '../../context/AppContext';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { LoginPage } from '../../pages/LoginPage';
-import { RingkasanPage } from '../../pages/RingkasanPage';
 import { DaftarDrafPage } from '../../pages/DaftarDrafPage';
 import { DetailSplitViewPage } from '../../pages/DetailSplitViewPage';
 import { RiwayatPemeriksaanPage } from '../../pages/RiwayatPemeriksaanPage';
 import { SumberPengecualianPage } from '../../pages/SumberPengecualianPage';
+import { SumberDitambahkanPage } from '../../pages/SumberDitambahkanPage';
 import { BukuGayaPage } from '../../pages/BukuGayaPage';
 import { ManajemenPenggunaPage } from '../../pages/ManajemenPenggunaPage';
 import { KonfigurasiProviderPage } from '../../pages/KonfigurasiProviderPage';
@@ -26,8 +26,6 @@ export const AppLayout: React.FC = () => {
   // Render current active page with role guards
   const renderCurrentPage = () => {
     switch (currentPage) {
-      case 'ringkasan':
-        return <RingkasanPage />;
       case 'daftar-draf':
         return <DaftarDrafPage />;
       case 'detail-draf':
@@ -35,12 +33,10 @@ export const AppLayout: React.FC = () => {
       case 'riwayat-pemeriksaan':
       case 'riwayat-detail':
         return <RiwayatPemeriksaanPage />;
+      case 'sumber-ditambahkan':
+        return <SumberDitambahkanPage />;
       case 'sumber-pengecualian':
-        return currentUser.role === 'admin' ? (
-          <SumberPengecualianPage />
-        ) : (
-          <ErrorStatePage code={403} />
-        );
+        return <SumberPengecualianPage />;
 
       // Admin Only Pages (with 403 guard if user is Editor)
       case 'buku-gaya':

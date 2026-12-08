@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { WhitelistSource } from '../../types';
 
 interface DeleteWhitelistModalProps {
+  variant?: 'excluded' | 'added';
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -10,12 +11,15 @@ interface DeleteWhitelistModalProps {
 }
 
 export const DeleteWhitelistModal: React.FC<DeleteWhitelistModalProps> = ({
+  variant = 'excluded',
   isOpen,
   onClose,
   onConfirm,
   item,
 }) => {
   if (!isOpen || !item) return null;
+
+  const isAdded = variant === 'added';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -30,7 +34,7 @@ export const DeleteWhitelistModal: React.FC<DeleteWhitelistModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <h2 className="text-base sm:text-lg font-bold text-[#EF4444]">
-            Hapus Sumber Dikecualikan
+            {isAdded ? 'Hapus Sumber Ditambahkan' : 'Hapus Sumber Dikecualikan'}
           </h2>
           <button
             onClick={onClose}
@@ -43,8 +47,10 @@ export const DeleteWhitelistModal: React.FC<DeleteWhitelistModalProps> = ({
         {/* Body Text */}
         <div className="text-sm text-slate-700 leading-relaxed font-sans">
           Apakah Anda yakin ingin menghapus domain{' '}
-          <span className="font-semibold text-slate-900">{item.domain}</span>? Tindakan ini akan
-          mengembalikan kembali sebagai penilaian kemiripan AI.
+          <span className="font-semibold text-slate-900">{item.domain}</span>?{' '}
+          {isAdded
+            ? 'Tindakan ini akan menghentikan pemakaian domain tersebut sebagai referensi pembanding AI.'
+            : 'Tindakan ini akan mengembalikan kembali sebagai penilaian kemiripan AI.'}
         </div>
 
         {/* Footer Actions */}

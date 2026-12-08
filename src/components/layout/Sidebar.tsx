@@ -1,7 +1,7 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import {
-  LayoutDashboard,
+  Globe,
   Newspaper,
   Search,
   Bookmark,
@@ -65,21 +65,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
           </p>
           <div className="space-y-0.5">
             <button
-              onClick={() => handleNav('ringkasan')}
-              className={`w-full ${navItemClass(currentPage === 'ringkasan')}`}
-            >
-              <div className="flex items-center gap-2.5 truncate">
-                <LayoutDashboard className="w-4 h-4 shrink-0" />
-                <span className="truncate">Ringkasan</span>
-              </div>
-              <ChevronRight
-                className={`w-3.5 h-3.5 shrink-0 ${
-                  currentPage === 'ringkasan' ? 'text-white' : 'text-slate-400'
-                }`}
-              />
-            </button>
-
-            <button
               onClick={() => handleNav('daftar-draf')}
               className={`w-full ${navItemClass(
                 currentPage === 'daftar-draf' || currentPage === 'detail-draf'
@@ -117,23 +102,36 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
               />
             </button>
 
-            {/* Sumber Dikecualikan - Disembunyikan untuk Role Editor, hanya terlihat untuk Admin */}
-            {currentUser && currentUser.role?.toLowerCase() === 'admin' && (
-              <button
-                onClick={() => handleNav('sumber-pengecualian')}
-                className={`w-full ${navItemClass(currentPage === 'sumber-pengecualian')}`}
-              >
-                <div className="flex items-center gap-2.5 truncate">
-                  <Bookmark className="w-4 h-4 shrink-0" />
-                  <span className="truncate">Sumber Dikecualikan</span>
-                </div>
-                <ChevronRight
-                  className={`w-3.5 h-3.5 shrink-0 ${
-                    currentPage === 'sumber-pengecualian' ? 'text-white' : 'text-slate-400'
-                  }`}
-                />
-              </button>
-            )}
+            {/* Sumber Ditambahkan & Sumber Dikecualikan - tersedia untuk Admin dan Editor */}
+            <button
+              onClick={() => handleNav('sumber-ditambahkan')}
+              className={`w-full ${navItemClass(currentPage === 'sumber-ditambahkan')}`}
+            >
+              <div className="flex items-center gap-2.5 truncate">
+                <Globe className="w-4 h-4 shrink-0" />
+                <span className="truncate">Sumber Ditambahkan</span>
+              </div>
+              <ChevronRight
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  currentPage === 'sumber-ditambahkan' ? 'text-white' : 'text-slate-400'
+                }`}
+              />
+            </button>
+
+            <button
+              onClick={() => handleNav('sumber-pengecualian')}
+              className={`w-full ${navItemClass(currentPage === 'sumber-pengecualian')}`}
+            >
+              <div className="flex items-center gap-2.5 truncate">
+                <Bookmark className="w-4 h-4 shrink-0" />
+                <span className="truncate">Sumber Dikecualikan</span>
+              </div>
+              <ChevronRight
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  currentPage === 'sumber-pengecualian' ? 'text-white' : 'text-slate-400'
+                }`}
+              />
+            </button>
           </div>
         </div>
 

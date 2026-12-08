@@ -2,17 +2,25 @@ import React from 'react';
 import { WhitelistSource } from '../../types';
 import { Globe, Pencil, Trash2, ChevronDown } from 'lucide-react';
 
+export type SourceVariant = 'excluded' | 'added';
+
 interface WhitelistTableProps {
+  variant?: SourceVariant;
   items: WhitelistSource[];
   onEditItem: (item: WhitelistSource) => void;
   onDeleteItem: (item: WhitelistSource) => void;
 }
 
 export const WhitelistTable: React.FC<WhitelistTableProps> = ({
+  variant = 'excluded',
   items,
   onEditItem,
   onDeleteItem,
 }) => {
+  const isAdded = variant === 'added';
+  const reasonHeader = isAdded ? 'Keterangan' : 'Alasan Pengecualian';
+  const sourceName = isAdded ? 'Sumber Ditambahkan' : 'Sumber Dikecualikan';
+
   return (
     <div>
       {/* Table Content */}
@@ -22,7 +30,7 @@ export const WhitelistTable: React.FC<WhitelistTableProps> = ({
             <tr>
               <th className="py-3 px-4 sm:px-6 font-semibold">Domain / URL spesifik</th>
               <th className="py-3 px-4 font-semibold">Ditambahkan Oleh</th>
-              <th className="py-3 px-4 font-semibold">Alasan Pengecualian</th>
+              <th className="py-3 px-4 font-semibold">{reasonHeader}</th>
               <th className="py-3 px-4 text-center font-semibold">Aksi</th>
             </tr>
           </thead>
@@ -57,7 +65,7 @@ export const WhitelistTable: React.FC<WhitelistTableProps> = ({
                       <button
                         onClick={() => onEditItem(item)}
                         className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-300 hover:bg-slate-50 transition-colors cursor-pointer"
-                        title="Perbarui Sumber Dikecualikan"
+                        title={`Perbarui ${sourceName}`}
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -65,7 +73,7 @@ export const WhitelistTable: React.FC<WhitelistTableProps> = ({
                       <button
                         onClick={() => onDeleteItem(item)}
                         className="p-1.5 rounded-lg border border-red-200 text-red-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                        title="Hapus Sumber Dikecualikan"
+                        title={`Hapus ${sourceName}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -76,7 +84,9 @@ export const WhitelistTable: React.FC<WhitelistTableProps> = ({
             ) : (
               <tr>
                 <td colSpan={4} className="py-12 text-center text-slate-500">
-                  <p className="font-semibold text-slate-700">Tidak ada sumber dikecualikan</p>
+                  <p className="font-semibold text-slate-700">
+                    {isAdded ? 'Belum ada sumber ditambahkan' : 'Tidak ada sumber dikecualikan'}
+                  </p>
                   <p className="text-xs mt-1">Coba sesuaikan kata kunci pencarian atau filter</p>
                 </td>
               </tr>
@@ -88,7 +98,11 @@ export const WhitelistTable: React.FC<WhitelistTableProps> = ({
       {/* Pagination Footer */}
       <div className="p-4 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
         <div className="flex items-center gap-2">
-          <span>Menampilkan 1-5 dari 42 data</span>
+          <span>
+            {isAdded
+              ? `Menampilkan ${items.length > 0 ? `1-${items.length}` : '0'} dari ${items.length} data`
+              : 'Menampilkan 1-5 dari 42 data'}
+          </span>
           <div className="relative">
             <select className="appearance-none bg-white border border-slate-200 rounded-md px-2.5 py-1 pr-6 text-xs text-slate-700 focus:outline-hidden focus:ring-1 focus:ring-blue-500 cursor-pointer">
               <option value="10">10</option>

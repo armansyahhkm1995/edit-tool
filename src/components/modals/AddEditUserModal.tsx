@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { X, Eye, EyeOff } from 'lucide-react';
 import { User } from '../../types';
 
 interface AddEditUserModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (name: string, email: string, role: 'admin' | 'editor') => void;
+  onSave: (name: string, email: string, role: 'admin' | 'editor', password: string) => void;
   editingUser?: User | null;
 }
 
@@ -17,6 +17,8 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
 }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<'admin' | 'editor'>('editor');
 
   useEffect(() => {
@@ -29,6 +31,8 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
       setEmail('');
       setRole('editor');
     }
+    setPassword('');
+    setShowPassword(false);
   }, [editingUser, isOpen]);
 
   if (!isOpen) return null;
@@ -36,7 +40,8 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) return;
-    onSave(name.trim(), email.trim(), role);
+    if (!editingUser && password.length < 8) return;
+    onSave(name.trim(), email.trim(), role, password);
     onClose();
   };
 
@@ -86,6 +91,32 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
               required
               className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Kata Sandi {!editingUser && <span className="text-red-500">*</span>}
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required={!editingUser}
+                minLength={8}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={editingUser ? 'Kosongkan jika tidak diubah' : 'Minimal 8 karakter'}
+                className="w-full pl-3.5 pr-10 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           <div>

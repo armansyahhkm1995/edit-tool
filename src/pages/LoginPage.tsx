@@ -1,70 +1,31 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import rriLogo from '../assets/rri-logo.svg';
 import cfBrand from '../assets/cloudflare-brand.svg';
 import loginHero from '../assets/login-hero.png';
-import { Check, Eye, EyeOff } from 'lucide-react';
+import { Check, Eye, EyeOff, AlertCircle } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
-  const { login, verify2FA, twoFactorPending, setTwoFactorPending } = useApp();
+  const { login } = useApp();
 
   // Login form state
-  const [identifier, setIdentifier] = useState('user1@rri.co.id');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isCaptchaVerified, setIsCaptchaVerified] = useState(false);
   const [isVerifyingCaptcha, setIsVerifyingCaptcha] = useState(false);
-
-  // 2FA state
-  const [otp, setOtp] = useState(['1', '2', '3', '4', '', '']);
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-
-  useEffect(() => {
-    if (twoFactorPending && inputRefs.current[4]) {
-      inputRefs.current[4]?.focus();
-    }
-  }, [twoFactorPending]);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!identifier.trim()) return;
-    login(identifier.trim());
-  };
-
-  const handleOtpChange = (index: number, value: string) => {
-    if (value.length > 1) {
-      // Handle paste
-      const pastedDigits = value.replace(/\D/g, '').slice(0, 6).split('');
-      const newOtp = [...otp];
-      pastedDigits.forEach((digit, i) => {
-        newOtp[i] = digit;
-      });
-      setOtp(newOtp);
-      const nextFocus = Math.min(pastedDigits.length, 5);
-      inputRefs.current[nextFocus]?.focus();
+    if (!identifier.trim() || !password) {
+      setErrorMsg('Harap masukkan NIP/email dan kata sandi.');
       return;
     }
-
-    const digit = value.replace(/\D/g, '');
-    const newOtp = [...otp];
-    newOtp[index] = digit;
-    setOtp(newOtp);
-
-    // Auto-advance
-    if (digit && index < 5) {
-      inputRefs.current[index + 1]?.focus();
+    const result = login(identifier, password);
+    if (!result.ok) {
+      setErrorMsg(result.error ?? 'Login gagal. Silakan coba lagi.');
     }
-  };
-
-  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !otp[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
-
-  const handleVerify2FASubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    verify2FA(otp.join(''));
   };
 
   return (
@@ -99,8 +60,6 @@ export const LoginPage: React.FC = () => {
             <img src={rriLogo} alt="RRI Radio Republik Indonesia" className="h-10 w-auto" />
           </div>
 
-          {!twoFactorPending ? (
-            /* STEP 1: LOGIN CREDENTIALS FORM (Matching media_1794273431007_3f700340.jpg) */
             <div className="animate-fade-in">
               <div className="mb-6">
                 <h2 className="text-2xl sm:text-[26px] font-bold text-[#1866EF] tracking-tight">
@@ -119,7 +78,10 @@ export const LoginPage: React.FC = () => {
                   <input
                     type="text"
                     value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
+                    onChange={(e) => {
+                      setIdentifier(e.target.value);
+                      setErrorMsg('');
+                    }}
                     placeholder="Masukkan NIP / email pengguna di sini ..."
                     required
                     className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
@@ -134,7 +96,10 @@ export const LoginPage: React.FC = () => {
                     <input
                       type={showPassword ? 'text' : 'password'}
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        setErrorMsg('');
+                      }}
                       placeholder="Masukkan kata sandi di sini..."
                       required
                       className="w-full px-3.5 py-2.5 pr-10 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
@@ -185,86 +150,25 @@ export const LoginPage: React.FC = () => {
                   </div>
                 </div>
 
+                {errorMsg && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 p-3 rounded-lg border border-red-200 bg-red-50 text-xs text-red-700"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+
                 <button
                   type="submit"
                   disabled={!isCaptchaVerified}
                   className="w-full py-2.5 px-4 rounded-lg bg-[#1866EF] hover:bg-blue-700 text-white font-semibold text-sm transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed mt-2"
                 >
-                  Lanjutkan ke Verifikasi 2FA
+                  Masuk
                 </button>
               </form>
             </div>
-          ) : (
-            /* STEP 2: 2FA OTP FORM (Matching media_1794273435427_6986ae5f.jpg) */
-            <div className="animate-fade-in">
-              <div className="mb-6">
-                <h2 className="text-2xl sm:text-[26px] font-bold text-[#1866EF] tracking-tight">
-                  Verifikasi Dua Langkah (2FA)
-                </h2>
-                <p className="text-sm text-slate-500 mt-1">
-                  Kami mengirimkan 6-digit kode OTP ke email{' '}
-                  <span className="font-semibold text-slate-800">{identifier}</span>.
-                </p>
-              </div>
-
-              <form onSubmit={handleVerify2FASubmit} className="space-y-6">
-                {/* 6 OTP boxes */}
-                <div className="flex justify-between gap-2 sm:gap-3">
-                  {otp.map((digit, idx) => (
-                    <input
-                      key={idx}
-                      ref={(el) => {
-                        inputRefs.current[idx] = el;
-                      }}
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={1}
-                      value={digit}
-                      onChange={(e) => handleOtpChange(idx, e.target.value)}
-                      onKeyDown={(e) => handleKeyDown(idx, e)}
-                      className={`w-12 h-14 text-center text-xl font-bold rounded-lg border transition-colors ${
-                        idx === 4
-                          ? 'border-[#1866EF] ring-2 ring-blue-100 bg-white'
-                          : 'border-slate-300 bg-white'
-                      } focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-900 shadow-2xs`}
-                    />
-                  ))}
-                </div>
-
-                {/* Timer row */}
-                <div className="text-xs text-slate-500 text-center">
-                  <span>Kode berlaku dalam 04:28 WIB · </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOtp(['1', '2', '3', '4', '', '']);
-                    }}
-                    className="text-[#1866EF] font-semibold hover:underline"
-                  >
-                    Kirim ulang kode
-                  </button>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-2.5 px-4 rounded-lg bg-[#1866EF] hover:bg-blue-700 text-white font-semibold text-sm transition-colors shadow-sm"
-                >
-                  Verifikasi & Masuk ke Dashboard
-                </button>
-
-                {/* Back to Login Button (Now works properly!) */}
-                <div className="text-center pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setTwoFactorPending(false)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:text-blue-600 transition-colors"
-                  >
-                    ← Kembali ke Layar Login Utama
-                  </button>
-                </div>
-              </form>
-            </div>
-          )}
         </div>
       </div>
     </div>

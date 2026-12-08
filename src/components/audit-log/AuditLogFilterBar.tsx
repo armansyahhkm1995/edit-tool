@@ -47,6 +47,7 @@ export const AuditLogFilterBar: React.FC<AuditLogFilterBarProps> = ({
             <option value="Login">Login</option>
             <option value="Buku gaya">Buku gaya</option>
             <option value="Pengecualian sumber">Pengecualian sumber</option>
+            <option value="Sumber ditambahkan">Sumber ditambahkan</option>
             <option value="Manajemen akun">Manajemen akun</option>
           </select>
         </div>

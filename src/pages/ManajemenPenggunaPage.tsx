@@ -110,11 +110,11 @@ export const ManajemenPenggunaPage: React.FC = () => {
       <AddEditUserModal
         isOpen={isAddEditOpen}
         onClose={() => setIsAddEditOpen(false)}
-        onSave={(name, email, role) => {
+        onSave={(name, email, role, password) => {
           if (editingUser) {
-            updateUser(editingUser.id, name, email, role);
+            updateUser(editingUser.id, name, email, role, password);
           } else {
-            addUser(name, email, role);
+            addUser(name, email, role, password);
           }
         }}
         editingUser={editingUser}

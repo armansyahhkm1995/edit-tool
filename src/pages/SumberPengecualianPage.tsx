@@ -82,13 +82,11 @@ export const SumberPengecualianPage: React.FC = () => {
       <AddEditWhitelistModal
         isOpen={isAddEditOpen}
         onClose={() => setIsAddEditOpen(false)}
-        onSave={(domain, reason) => {
-          if (editingItem) {
-            updateWhitelist(editingItem.id, domain, reason);
-          } else {
-            addWhitelist(domain, reason);
-          }
-        }}
+        onSave={(domain, reason) =>
+          editingItem
+            ? updateWhitelist(editingItem.id, domain, reason)
+            : addWhitelist(domain, reason)
+        }
         editingItem={editingItem}
       />
 

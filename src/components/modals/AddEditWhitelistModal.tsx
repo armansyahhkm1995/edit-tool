@@ -3,13 +3,16 @@ import { X } from 'lucide-react';
 import { WhitelistSource } from '../../types';
 
 interface AddEditWhitelistModalProps {
+  variant?: 'excluded' | 'added';
   isOpen: boolean;
   onClose: () => void;
-  onSave: (domain: string, reason: string) => void;
+  /** Mengembalikan false bila simpan ditolak (mis. domain bentrok); modal tetap terbuka. */
+  onSave: (domain: string, reason: string) => boolean | void;
   editingItem?: WhitelistSource | null;
 }
 
 export const AddEditWhitelistModal: React.FC<AddEditWhitelistModalProps> = ({
+  variant = 'excluded',
   isOpen,
   onClose,
   onSave,
@@ -33,11 +36,13 @@ export const AddEditWhitelistModal: React.FC<AddEditWhitelistModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!domain.trim() || !reason.trim()) return;
-    onSave(domain.trim(), reason.trim());
+    const saved = onSave(domain.trim(), reason.trim());
+    if (saved === false) return;
     onClose();
   };
 
   const isEditMode = Boolean(editingItem);
+  const isAdded = variant === 'added';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -53,7 +58,11 @@ export const AddEditWhitelistModal: React.FC<AddEditWhitelistModalProps> = ({
         <div className="flex items-start justify-between pb-3 border-b border-slate-100">
           <div>
             <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
-              {isEditMode ? editingItem?.domain : 'Tambah Domain / URL Dikecualikan'}
+              {isEditMode
+                ? editingItem?.domain
+                : isAdded
+                ? 'Tambah Domain / URL Sumber'
+                : 'Tambah Domain / URL Dikecualikan'}
             </h2>
             {isEditMode && (
               <p className="text-xs text-slate-400 font-normal mt-0.5">
@@ -73,7 +82,8 @@ export const AddEditWhitelistModal: React.FC<AddEditWhitelistModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Domain / URL yang ingin dikecualikan {isEditMode ? '' : '*'}
+              {isAdded ? 'Domain / URL portal berita yang ingin ditambahkan' : 'Domain / URL yang ingin dikecualikan'}{' '}
+              {isEditMode ? '' : '*'}
             </label>
             <input
               type="text"
@@ -87,12 +97,16 @@ export const AddEditWhitelistModal: React.FC<AddEditWhitelistModalProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Alasan Dikecualikan {isEditMode ? '' : '*'}
+              {isAdded ? 'Keterangan' : 'Alasan Dikecualikan'} {isEditMode ? '' : '*'}
             </label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Jelaskan alasan sumber ini dikecualikan (misal: rilis resmi pemerintah, kanal berita internal, dsb)"
+              placeholder={
+                isAdded
+                  ? 'Jelaskan mengapa portal ini dijadikan referensi pembanding AI (misal: portal berita nasional utama)'
+                  : 'Jelaskan alasan sumber ini dikecualikan (misal: rilis resmi pemerintah, kanal berita internal, dsb)'
+              }
               maxLength={200}
               required
               rows={3}

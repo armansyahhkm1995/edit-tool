@@ -2,6 +2,7 @@ import React from 'react';
 import { Search } from 'lucide-react';
 
 interface WhitelistFilterBarProps {
+  variant?: 'excluded' | 'added';
   searchTerm: string;
   setSearchTerm: (value: string) => void;
   typeFilter: string;
@@ -9,6 +10,7 @@ interface WhitelistFilterBarProps {
 }
 
 export const WhitelistFilterBar: React.FC<WhitelistFilterBarProps> = ({
+  variant = 'excluded',
   searchTerm,
   setSearchTerm,
   typeFilter,
@@ -23,7 +25,11 @@ export const WhitelistFilterBar: React.FC<WhitelistFilterBarProps> = ({
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Cari domain, URL, atau alasan..."
+          placeholder={
+            variant === 'added'
+              ? 'Cari domain, URL, atau keterangan...'
+              : 'Cari domain, URL, atau alasan...'
+          }
           className="w-full pl-10 pr-4 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500 transition-colors"
         />
       </div>

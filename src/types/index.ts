@@ -4,9 +4,9 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  password?: string;
   role: UserRole;
   nip?: string;
-  twoFactorEnabled: boolean;
   status: 'active' | 'inactive';
 }
 
@@ -131,7 +131,7 @@ export interface AuditLogItem {
   timezone: string;
   userName: string;
   userRole: 'Admin' | 'Administrator' | 'Editor';
-  category: 'Login' | 'Buku gaya' | 'Pengecualian sumber' | 'Manajemen akun' | 'Persetujuan provider';
+  category: 'Login' | 'Buku gaya' | 'Pengecualian sumber' | 'Sumber ditambahkan' | 'Manajemen akun' | 'Persetujuan provider';
   detail: string;
   ip: string;
 }

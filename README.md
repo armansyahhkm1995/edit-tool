@@ -6,9 +6,9 @@ Portal Pemeriksa Naskah Redaksi Radio Republik Indonesia (RRI Editools) berbasis
 
 ## 🚀 Fitur Utama
 
-1. **Autentikasi & Verifikasi Dua Langkah (2FA)**
-   - Login staf redaksi via NIP / Email dengan proteksi Cloudflare Turnstile.
-   - Verifikasi 6-digit OTP (2FA) dengan navigasi kembali ke login.
+1. **Autentikasi**
+   - Login staf redaksi via NIP / Email dan kata sandi dengan proteksi Cloudflare Turnstile.
+   - Tanpa verifikasi OTP/2FA (tidak ada SMTP). Pengguna langsung masuk ke Daftar Draft Berita.
 
 2. **Daftar Draf Berita CMS (`DaftarDrafPage`)**
    - Sinkronisasi antrean draf berita dari CMS RRI.
@@ -22,7 +22,11 @@ Portal Pemeriksa Naskah Redaksi Radio Republik Indonesia (RRI Editools) berbasis
    - Catatan permanen seluruh aktivitas audit draf berita beserta riwayat versi (Versi 2 aktif / Versi 1 arsip).
    - Peninjauan kembali naskah masa lalu secara *read-only*.
 
-5. **Daftar Sumber Dikecualikan / Whitelist (`SumberPengecualianPage`)**
+5. **Sumber Ditambahkan (`SumberDitambahkanPage`)** — Admin & Editor
+   - Daftar domain/URL portal berita lain yang dijadikan referensi pembanding AI saat memeriksa kemiripan.
+   - Modal Tambah, Perbarui, dan Hapus. Domain yang sama tidak boleh ada di Sumber Dikecualikan dan Sumber Ditambahkan sekaligus.
+
+   **Daftar Sumber Dikecualikan / Whitelist (`SumberPengecualianPage`)** — Admin & Editor
    - Pengelolaan domain berita terverifikasi (misal: Antara News) agar tidak menambah persentase plagiarisme draf.
    - Modal Tambah, Perbarui, dan Hapus Whitelist.
 
@@ -32,9 +36,9 @@ Portal Pemeriksa Naskah Redaksi Radio Republik Indonesia (RRI Editools) berbasis
    - Peninjauan isi pasal & aturan Buku Gaya (Bab I, II, III) melalui modal interaktif.
 
 7. **Manajemen Pengguna & Hak Akses (`ManajemenPenggunaPage`)**
-   - 3 Kartu KPI: Total Akun Terdaftar, Kepatuhan 2FA, dan Status Akun Aktif.
+   - 2 Kartu KPI: Total Akun Terdaftar dan Status Akun Aktif.
    - Pengaturan hak akses (Administrator / Editor).
-   - Modal Tambah Pengguna, Edit Data Pengguna, dan Nonaktifkan Akun.
+   - Modal Tambah Pengguna (dengan Kata Sandi), Edit Data Pengguna, dan Nonaktifkan Akun.
 
 8. **Audit Log Sistem & Rekam Jejak Keamanan (`AuditLogPage`)**
    - Pemantauan kronologis aktivitas autentikasi, perubahan konfigurasi, upload buku gaya, dan manajemen pengguna.

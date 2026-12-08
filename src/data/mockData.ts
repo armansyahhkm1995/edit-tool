@@ -13,37 +13,19 @@ export const mockUsers: User[] = [
   {
     id: 'usr-1',
     name: 'Cameron Newton',
-    email: 'cameron.newton@rri.co.id',
+    email: 'admin123@rri.co.id',
+    password: 'admin123',
     role: 'admin',
     nip: '198804122015031001',
-    twoFactorEnabled: true,
     status: 'active',
   },
   {
     id: 'usr-2',
     name: 'Siti Rahmawati',
-    email: 'user1@rri.co.id',
+    email: 'editor123@rri.co.id',
+    password: 'editor123',
     role: 'editor',
     nip: '199208242019022003',
-    twoFactorEnabled: true,
-    status: 'active',
-  },
-  {
-    id: 'usr-2b',
-    name: 'Siti Rahmawati',
-    email: 'siti.rahmawati@rri.co.id',
-    role: 'editor',
-    nip: '199208242019022003',
-    twoFactorEnabled: true,
-    status: 'active',
-  },
-  {
-    id: 'usr-1b',
-    name: 'Cameron Newton',
-    email: 'admin@rri.co.id',
-    role: 'admin',
-    nip: '198804122015031001',
-    twoFactorEnabled: true,
     status: 'active',
   },
   {
@@ -52,7 +34,6 @@ export const mockUsers: User[] = [
     email: 'budi.prasetyo@rri.co.id',
     role: 'admin',
     nip: '198501152010011002',
-    twoFactorEnabled: true,
     status: 'active',
   },
   {
@@ -61,7 +42,6 @@ export const mockUsers: User[] = [
     email: 'agus.setiawan@rri.co.id',
     role: 'editor',
     nip: '199003182016011004',
-    twoFactorEnabled: true,
     status: 'active',
   },
   {
@@ -70,7 +50,6 @@ export const mockUsers: User[] = [
     email: 'dewi.lestari@rri.co.id',
     role: 'editor',
     nip: '199405102020012005',
-    twoFactorEnabled: true,
     status: 'active',
   },
   {
@@ -79,7 +58,6 @@ export const mockUsers: User[] = [
     email: 'rian.hidayat@rri.co.id',
     role: 'editor',
     nip: '199111022017031006',
-    twoFactorEnabled: true,
     status: 'active',
   },
   {
@@ -88,7 +66,6 @@ export const mockUsers: User[] = [
     email: 'nurul.aini@rri.co.id',
     role: 'editor',
     nip: '199607142022022007',
-    twoFactorEnabled: true,
     status: 'active',
   },
   {
@@ -97,7 +74,6 @@ export const mockUsers: User[] = [
     email: 'hendro.wijaya@rri.co.id',
     role: 'editor',
     nip: '198912052014041008',
-    twoFactorEnabled: false,
     status: 'inactive',
   },
 ];
@@ -686,6 +662,45 @@ export const mockWhitelist: WhitelistSource[] = [
     addedBy: 'Ridwan | RRI Bandung',
     addedAt: '01 Nov 2026, 15:30',
     reason: 'Halaman rilis pers resmi Kementerian Kesehatan untuk penanganan wabah musiman.',
+    status: 'active',
+  },
+];
+
+export const mockAddedSources: WhitelistSource[] = [
+  {
+    id: 'as-1',
+    domain: 'kompas.com',
+    type: 'Domain',
+    addedBy: 'Cameron Newton | RRI Jakarta',
+    addedAt: '06 Nov 2026, 10:15',
+    reason: 'Portal berita nasional utama sebagai pembanding kemiripan artikel.',
+    status: 'active',
+  },
+  {
+    id: 'as-2',
+    domain: 'detik.com',
+    type: 'Domain',
+    addedBy: 'Cameron Newton | RRI Jakarta',
+    addedAt: '05 Nov 2026, 13:40',
+    reason: 'Portal berita dengan volume terbit tinggi, sering menjadi sumber kutipan.',
+    status: 'active',
+  },
+  {
+    id: 'as-3',
+    domain: 'cnnindonesia.com',
+    type: 'Domain',
+    addedBy: 'Siti Rahmawati | RRI Jakarta',
+    addedAt: '04 Nov 2026, 09:05',
+    reason: 'Pembanding untuk berita nasional dan internasional.',
+    status: 'active',
+  },
+  {
+    id: 'as-4',
+    domain: 'tempo.co/nasional',
+    type: 'URL',
+    addedBy: 'Siti Rahmawati | RRI Jakarta',
+    addedAt: '03 Nov 2026, 16:20',
+    reason: 'Kanal nasional Tempo sebagai pembanding berita politik dan hukum.',
     status: 'active',
   },
 ];

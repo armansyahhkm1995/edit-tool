@@ -14,6 +14,7 @@ import {
   mockDefaultDraft,
   mockDrafts,
   mockWhitelist,
+  mockAddedSources,
   mockStyleGuideVersions,
   mockAIConfig,
   mockAuditLogs,
@@ -21,17 +22,32 @@ import {
 } from '../data/mockData';
 import { useToast } from './ToastContext';
 
+type SourceCategory = 'Pengecualian sumber' | 'Sumber ditambahkan';
+
+/** Normalisasi domain/URL agar perbandingan tidak terpengaruh protokol, www, huruf besar, atau garis miring akhir. */
+const normalizeSource = (value: string): string =>
+  value
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\/+$/, '');
+
+interface LoginResult {
+  ok: boolean;
+  error?: string;
+}
+
 interface AppContextType {
   currentUser: User;
   isAuthenticated: boolean;
-  twoFactorPending: boolean;
-  setTwoFactorPending: (pending: boolean) => void;
   currentPage: string;
   drafts: CMSDraft[];
   activeDraft: CMSDraft;
   activeTab: 'kemiripan' | 'buku_gaya' | 'seo';
   selectedFindingId: string | null;
   whitelist: WhitelistSource[];
+  addedSources: WhitelistSource[];
   styleGuides: StyleGuideVersion[];
   users: User[];
   aiConfig: AIProviderConfig;
@@ -46,21 +62,39 @@ interface AppContextType {
   setSelectedFindingId: (id: string | null) => void;
   updateFindingStatus: (findingId: string, status: FindingStatus, ignoreReason?: string) => void;
   runAiInspection: (draftId: string) => void;
-  addWhitelist: (domain: string, reason: string) => void;
-  updateWhitelist: (id: string, domain: string, reason: string) => void;
+  addWhitelist: (domain: string, reason: string) => boolean;
+  updateWhitelist: (id: string, domain: string, reason: string) => boolean;
   deleteWhitelist: (id: string) => void;
+  addAddedSource: (domain: string, reason: string) => boolean;
+  updateAddedSource: (id: string, domain: string, reason: string) => boolean;
+  deleteAddedSource: (id: string) => void;
   setActiveStyleGuide: (id: string) => void;
   uploadStyleGuide: (filename: string) => void;
-  addUser: (name: string, email: string, role: 'admin' | 'editor') => void;
-  updateUser: (id: string, name: string, email: string, role: 'admin' | 'editor') => void;
+  addUser: (name: string, email: string, role: 'admin' | 'editor', password: string) => void;
+  updateUser: (id: string, name: string, email: string, role: 'admin' | 'editor', password?: string) => void;
   deleteUser: (id: string) => void;
   toggleUserStatus: (id: string) => void;
   updateAIConfig: (config: Partial<AIProviderConfig>) => void;
   pullNewDraftsFromCMS: () => void;
-  login: (email: string) => void;
-  verify2FA: (otp: string) => boolean;
+  login: (identifier: string, password: string) => LoginResult;
   logout: () => void;
 }
+
+const ADMIN_ONLY_PAGES = ['buku-gaya', 'manajemen-pengguna', 'konfigurasi-provider', 'audit-log'];
+
+const stripPassword = (user: User): User => {
+  const { password: _password, ...rest } = user;
+  return rest;
+};
+
+const formatNow = () =>
+  new Date().toLocaleString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
@@ -76,17 +110,18 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         // ignore
       }
     }
-    return mockUsers[0]; // Cameron Newton (Admin)
+    return mockUsers[1]; // Siti Rahmawati (Editor) - akses minimal sebelum login
   });
 
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     return localStorage.getItem('rri_editools_auth') === 'true';
   });
 
-  const [twoFactorPending, setTwoFactorPending] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<string>(() => {
     const saved = localStorage.getItem('rri_editools_page');
-    return saved || 'daftar-draf';
+    // Halaman Ringkasan sudah dihapus; sesi lama yang tersimpan diarahkan ke Daftar Draft Berita
+    if (!saved || saved === 'ringkasan') return 'daftar-draf';
+    return saved;
   });
 
   const [drafts, setDrafts] = useState<CMSDraft[]>(mockDrafts);
@@ -94,6 +129,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [activeTab, setActiveTab] = useState<'kemiripan' | 'buku_gaya' | 'seo'>('kemiripan');
   const [selectedFindingId, setSelectedFindingId] = useState<string | null>('f-kmp-1');
   const [whitelist, setWhitelist] = useState<WhitelistSource[]>(mockWhitelist);
+  const [addedSources, setAddedSources] = useState<WhitelistSource[]>(mockAddedSources);
   const [styleGuides, setStyleGuides] = useState<StyleGuideVersion[]>(mockStyleGuideVersions);
   const [users, setUsers] = useState<User[]>(mockUsers);
   const [aiConfig, setAiConfig] = useState<AIProviderConfig>(mockAIConfig);
@@ -102,7 +138,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [isAiAnalyzing, setIsAiAnalyzing] = useState<boolean>(false);
 
   useEffect(() => {
-    localStorage.setItem('rri_editools_user', JSON.stringify(currentUser));
+    localStorage.setItem('rri_editools_user', JSON.stringify(stripPassword(currentUser)));
   }, [currentUser]);
 
   useEffect(() => {
@@ -116,94 +152,60 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const switchRole = (role: 'admin' | 'editor') => {
     if (role === 'admin') {
       const admin = users.find((u) => u.role === 'admin') || mockUsers[0];
-      setCurrentUser(admin);
-      localStorage.setItem('rri_editools_user', JSON.stringify(admin));
+      setCurrentUser(stripPassword(admin));
+      localStorage.setItem('rri_editools_user', JSON.stringify(stripPassword(admin)));
       showToast(`Beralih ke akun Administrator: ${admin.name}`, 'info', 'Role Switcher');
     } else {
       const editor = users.find((u) => u.role === 'editor') || mockUsers[1];
-      setCurrentUser(editor);
-      localStorage.setItem('rri_editools_user', JSON.stringify(editor));
+      setCurrentUser(stripPassword(editor));
+      localStorage.setItem('rri_editools_user', JSON.stringify(stripPassword(editor)));
       // Pastikan editor langsung diarahkan keluar jika sedang di halaman admin
-      const adminPages = ['buku-gaya', 'manajemen-pengguna', 'konfigurasi-provider', 'audit-log', 'sumber-pengecualian'];
-      if (adminPages.includes(currentPage)) {
-        setCurrentPage('ringkasan');
-        localStorage.setItem('rri_editools_page', 'ringkasan');
+      if (ADMIN_ONLY_PAGES.includes(currentPage)) {
+        setCurrentPage('daftar-draf');
+        localStorage.setItem('rri_editools_page', 'daftar-draf');
       }
       showToast(`Beralih ke akun Editor: ${editor.name}`, 'info', 'Role Switcher');
     }
   };
 
-  const login = (identifier: string) => {
+  const login = (identifier: string, password: string): LoginResult => {
     const clean = identifier.trim().toLowerCase();
-    
-    // Cek apakah login sebagai administrator
-    const isAdmin =
-      clean.includes('admin') ||
-      clean.includes('cameron') ||
-      clean === '198804122015031001';
+    const user = users.find(
+      (u) => u.email.toLowerCase() === clean || (u.nip && u.nip.toLowerCase() === clean)
+    );
 
-    let userToSet: User;
-    if (isAdmin) {
-      userToSet = users.find((u) => u.role === 'admin') || mockUsers[0];
-    } else {
-      // Cari editor yang cocok, fallback ke Siti Rahmawati (Editor)
-      userToSet =
-        users.find(
-          (u) =>
-            u.role === 'editor' &&
-            (u.email.toLowerCase() === clean ||
-              (u.nip && u.nip.toLowerCase() === clean) ||
-              clean.includes('editor') ||
-              clean.includes('user1') ||
-              clean.includes('siti'))
-        ) ||
-        users.find((u) => u.role === 'editor') ||
-        mockUsers[1];
+    if (!user || !user.password || user.password !== password) {
+      return { ok: false, error: 'NIP/email atau kata sandi salah.' };
+    }
+    if (user.status !== 'active') {
+      return { ok: false, error: 'Akun Anda dinonaktifkan. Hubungi administrator.' };
     }
 
-    setCurrentUser(userToSet);
-    localStorage.setItem('rri_editools_user', JSON.stringify(userToSet));
+    const safeUser = stripPassword(user);
+    setCurrentUser(safeUser);
+    setIsAuthenticated(true);
+    setCurrentPage('daftar-draf');
+    localStorage.setItem('rri_editools_user', JSON.stringify(safeUser));
+    localStorage.setItem('rri_editools_auth', 'true');
+    localStorage.setItem('rri_editools_page', 'daftar-draf');
 
-    if (userToSet.role === 'editor') {
-      setCurrentPage('ringkasan');
-      localStorage.setItem('rri_editools_page', 'ringkasan');
-    }
-    setTwoFactorPending(true);
-  };
-
-  const verify2FA = (otp: string): boolean => {
-    if (otp.length === 6) {
-      setIsAuthenticated(true);
-      setTwoFactorPending(false);
-      localStorage.setItem('rri_editools_auth', 'true');
-
-      // Proteksi rute saat login sebagai editor
-      const adminPages = ['buku-gaya', 'manajemen-pengguna', 'konfigurasi-provider', 'audit-log', 'sumber-pengecualian'];
-      if (currentUser.role === 'editor' && adminPages.includes(currentPage)) {
-        setCurrentPage('ringkasan');
-        localStorage.setItem('rri_editools_page', 'ringkasan');
-      }
-
-      showToast(
-        `Login berhasil sebagai ${currentUser.role === 'admin' ? 'Administrator' : 'Editor'}: ${currentUser.name}`,
-        'success',
-        'Modul Autentikasi'
-      );
-      return true;
-    }
-    return false;
+    showToast(
+      `Login berhasil sebagai ${user.role === 'admin' ? 'Administrator' : 'Editor'}: ${user.name}`,
+      'success',
+      'Modul Autentikasi'
+    );
+    return { ok: true };
   };
 
   const logout = () => {
     setIsAuthenticated(false);
-    setTwoFactorPending(false);
     localStorage.removeItem('rri_editools_auth');
     localStorage.removeItem('rri_editools_user');
     localStorage.removeItem('rri_editools_page');
     // Reset default user ke editor agar tidak ada sisa hak akses admin
     const defaultEditor = users.find((u) => u.role === 'editor') || mockUsers[1];
-    setCurrentUser(defaultEditor);
-    setCurrentPage('ringkasan');
+    setCurrentUser(stripPassword(defaultEditor));
+    setCurrentPage('daftar-draf');
     showToast('Anda telah berhasil keluar dari sistem.', 'info');
   };
 
@@ -293,35 +295,83 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }, 1200);
   };
 
-  const addWhitelist = (domain: string, reason: string) => {
-    const newItem: WhitelistSource = {
-      id: `wl-${Date.now()}`,
-      domain,
-      type: domain.includes('/') ? 'URL' : 'Domain',
-      addedBy: `${currentUser.name} | RRI Jakarta`,
-      addedAt: new Date().toLocaleString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-      reason,
-      status: 'active',
+  const addAuditLog = (category: SourceCategory, detail: string) => {
+    const newLog: AuditLogItem = {
+      id: `log-${Date.now()}`,
+      timestamp: formatNow(),
+      timezone: 'Asia/Jakarta (WIB)',
+      userName: currentUser.name,
+      userRole: currentUser.role === 'admin' ? 'Administrator' : 'Editor',
+      category,
+      detail,
+      ip: '10.20.4.102',
     };
-    setWhitelist((prev) => [newItem, ...prev]);
+    setAuditLogs((prev) => [newLog, ...prev]);
+  };
+
+  /**
+   * Domain/URL tidak boleh berada di dua daftar sekaligus (Sumber Dikecualikan dan Sumber Ditambahkan),
+   * dan tidak boleh ganda dalam daftar yang sama. Mengembalikan true bila lolos.
+   */
+  const validateSource = (
+    domain: string,
+    target: 'whitelist' | 'added',
+    ignoreId?: string
+  ): boolean => {
+    const key = normalizeSource(domain);
+    const sameList = target === 'whitelist' ? whitelist : addedSources;
+    const otherList = target === 'whitelist' ? addedSources : whitelist;
+    const otherName = target === 'whitelist' ? 'Sumber Ditambahkan' : 'Sumber Dikecualikan';
+    const thisName = target === 'whitelist' ? 'Sumber Dikecualikan' : 'Sumber Ditambahkan';
+    const moduleName = target === 'whitelist' ? 'Modul Sumber Dikecualikan' : 'Modul Sumber Ditambahkan';
+
+    if (sameList.some((item) => item.id !== ignoreId && normalizeSource(item.domain) === key)) {
+      showToast(`Domain/URL ${domain} sudah ada di daftar ${thisName}.`, 'error', moduleName);
+      return false;
+    }
+    if (otherList.some((item) => normalizeSource(item.domain) === key)) {
+      showToast(
+        `Domain/URL ${domain} sudah terdaftar di ${otherName}. Hapus dari sana terlebih dahulu.`,
+        'error',
+        moduleName
+      );
+      return false;
+    }
+    return true;
+  };
+
+  const createSource = (domain: string, reason: string): WhitelistSource => ({
+    id: `src-${Date.now()}`,
+    domain,
+    type: domain.includes('/') ? 'URL' : 'Domain',
+    addedBy: `${currentUser.name} | RRI Jakarta`,
+    addedAt: formatNow(),
+    reason,
+    status: 'active',
+  });
+
+  const addWhitelist = (domain: string, reason: string): boolean => {
+    if (!validateSource(domain, 'whitelist')) return false;
+    setWhitelist((prev) => [createSource(domain, reason), ...prev]);
     showToast(
       'Sumber dikecualikan baru berhasil ditambahkan ke daftar (Whitelist)',
       'success',
       'Modul Sumber Dikecualikan'
     );
+    return true;
   };
 
-  const updateWhitelist = (id: string, domain: string, reason: string) => {
+  const updateWhitelist = (id: string, domain: string, reason: string): boolean => {
+    if (!validateSource(domain, 'whitelist', id)) return false;
     setWhitelist((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, domain, reason } : item))
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, domain, reason, type: domain.includes('/') ? 'URL' : 'Domain' }
+          : item
+      )
     );
     showToast('Data sumber dikecualikan berhasil diperbarui', 'success', 'Modul Sumber Dikecualikan');
+    return true;
   };
 
   const deleteWhitelist = (id: string) => {
@@ -330,6 +380,46 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       'Sumber dikecualikan berhasil dihapus. Domain ini akan kembali dihitung dalam skor kemiripan',
       'success',
       'Modul Sumber Dikecualikan'
+    );
+  };
+
+  const addAddedSource = (domain: string, reason: string): boolean => {
+    if (!validateSource(domain, 'added')) return false;
+    setAddedSources((prev) => [createSource(domain, reason), ...prev]);
+    addAuditLog('Sumber ditambahkan', `Menambahkan sumber referensi pembanding AI: ${domain}`);
+    showToast(
+      'Sumber baru berhasil ditambahkan sebagai referensi pembanding AI',
+      'success',
+      'Modul Sumber Ditambahkan'
+    );
+    return true;
+  };
+
+  const updateAddedSource = (id: string, domain: string, reason: string): boolean => {
+    if (!validateSource(domain, 'added', id)) return false;
+    setAddedSources((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, domain, reason, type: domain.includes('/') ? 'URL' : 'Domain' }
+          : item
+      )
+    );
+    addAuditLog('Sumber ditambahkan', `Memperbarui sumber referensi pembanding AI: ${domain}`);
+    showToast('Data sumber ditambahkan berhasil diperbarui', 'success', 'Modul Sumber Ditambahkan');
+    return true;
+  };
+
+  const deleteAddedSource = (id: string) => {
+    const target = addedSources.find((item) => item.id === id);
+    setAddedSources((prev) => prev.filter((item) => item.id !== id));
+    addAuditLog(
+      'Sumber ditambahkan',
+      `Menghapus sumber referensi pembanding AI: ${target?.domain ?? id}`
+    );
+    showToast(
+      'Sumber berhasil dihapus. Domain ini tidak lagi dipakai sebagai referensi pembanding AI',
+      'success',
+      'Modul Sumber Ditambahkan'
     );
   };
 
@@ -379,23 +469,31 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     );
   };
 
-  const addUser = (name: string, email: string, role: 'admin' | 'editor') => {
+  const addUser = (name: string, email: string, role: 'admin' | 'editor', password: string) => {
     const newUser: User = {
       id: `usr-${Date.now()}`,
       name,
       email,
+      password,
       role,
       nip: `19${Math.floor(1000000000000000 + Math.random() * 9000000000000000)}`,
-      twoFactorEnabled: true,
       status: 'active',
     };
     setUsers((prev) => [...prev, newUser]);
     showToast('Pengguna baru berhasil ditambahkan ke dalam sistem', 'success', 'Modul Manajemen Pengguna');
   };
 
-  const updateUser = (id: string, name: string, email: string, role: 'admin' | 'editor') => {
+  const updateUser = (
+    id: string,
+    name: string,
+    email: string,
+    role: 'admin' | 'editor',
+    password?: string
+  ) => {
     setUsers((prev) =>
-      prev.map((u) => (u.id === id ? { ...u, name, email, role } : u))
+      prev.map((u) =>
+        u.id === id ? { ...u, name, email, role, ...(password ? { password } : {}) } : u
+      )
     );
     showToast('Peran dan hak akses pengguna berhasil diperbarui', 'success', 'Modul Manajemen Pengguna');
   };
@@ -455,14 +553,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       value={{
         currentUser,
         isAuthenticated,
-        twoFactorPending,
-        setTwoFactorPending,
         currentPage,
         drafts,
         activeDraft,
         activeTab,
         selectedFindingId,
         whitelist,
+        addedSources,
         styleGuides,
         users,
         aiConfig,
@@ -480,6 +577,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         addWhitelist,
         updateWhitelist,
         deleteWhitelist,
+        addAddedSource,
+        updateAddedSource,
+        deleteAddedSource,
         setActiveStyleGuide,
         uploadStyleGuide,
         addUser,
@@ -489,7 +589,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         updateAIConfig,
         pullNewDraftsFromCMS,
         login,
-        verify2FA,
         logout,
       }}
     >
