@@ -48,7 +48,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                               <span className="text-slate-500 font-normal ml-1">(Anda)</span>
                             )}
                           </p>
-                          <p className="text-xs text-slate-500 font-mono mt-0.5">{user.email}{user.nip ? ` | ${user.nip}` : ""}</p>
+                          <p className="text-xs text-slate-500 font-mono mt-0.5">{[user.email, user.nip].filter(Boolean).join(" | ") || "-"}</p>
                         </div>
                       </div>
                     </td>

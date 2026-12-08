@@ -506,11 +506,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   /** NIP dan email harus unik karena keduanya dipakai untuk login. */
   const validateUserIdentity = (email: string, nip: string, ignoreId?: string): boolean => {
     const others = users.filter((u) => u.id !== ignoreId);
-    if (others.some((u) => u.nip === nip)) {
+    if (nip && others.some((u) => u.nip === nip)) {
       showToast(`NIP ${nip} sudah terdaftar pada pengguna lain.`, 'error', 'Modul Manajemen Pengguna');
       return false;
     }
-    if (others.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+    if (email && others.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
       showToast(`Email ${email} sudah terdaftar pada pengguna lain.`, 'error', 'Modul Manajemen Pengguna');
       return false;
     }

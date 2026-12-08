@@ -19,6 +19,7 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [nip, setNip] = useState('');
+  const [formError, setFormError] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<'admin' | 'editor'>('editor');
@@ -37,13 +38,18 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
     }
     setPassword('');
     setShowPassword(false);
+    setFormError('');
   }, [editingUser, isOpen]);
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !nip.trim()) return;
+    if (!name.trim()) return;
+    if (!email.trim() && !nip.trim()) {
+      setFormError('Isi minimal salah satu: Email atau NIP, agar pengguna dapat masuk.');
+      return;
+    }
     if (!editingUser && password.length < 8) return;
     const saved = onSave(name.trim(), email.trim(), nip.trim(), role, password);
     if (saved === false) return;
@@ -72,7 +78,7 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Nama Pengguna
+              Nama Pengguna <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
@@ -91,27 +97,27 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); setFormError(''); }}
               placeholder="Contoh: pengguna1@rri.co.id"
-              required
               className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              NIP Pengguna <span className="text-red-500">*</span>
+              NIP Pengguna
             </label>
             <input
               type="text"
               inputMode="numeric"
               value={nip}
-              onChange={(e) => setNip(e.target.value.replace(/\D/g, ''))}
+              onChange={(e) => { setNip(e.target.value.replace(/\D/g, '')); setFormError(''); }}
               placeholder="Contoh: 198804122015031001"
-              required
               className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             />
           </div>
+
+          {formError && <p className="text-xs text-red-600 -mt-2">{formError}</p>}
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -141,7 +147,7 @@ export const AddEditUserModal: React.FC<AddEditUserModalProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Peran Akses
+              Peran Akses <span className="text-red-500">*</span>
             </label>
             <select
               value={role}
