@@ -182,17 +182,17 @@ export const KonfigurasiProviderPage: React.FC = () => {
         </div>
 
         {/* Bottom Action Buttons */}
-        <div className="flex justify-end items-center gap-3">
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end items-stretch sm:items-center gap-3">
           <button
             type="button"
             onClick={handleReset}
-            className="px-5 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+            className="w-full sm:w-auto px-5 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
           >
             Reset ke Pengaturan Awal
           </button>
           <button
             type="submit"
-            className="px-6 py-2.5 text-sm font-semibold text-white bg-[#1866EF] rounded-lg hover:bg-blue-700 transition-colors shadow-sm cursor-pointer"
+            className="w-full sm:w-auto px-6 py-2.5 text-sm font-semibold text-white bg-[#1866EF] rounded-lg hover:bg-blue-700 transition-colors shadow-sm cursor-pointer"
           >
             Simpan Konfigurasi
           </button>

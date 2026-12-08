@@ -52,7 +52,7 @@ export const SumberDitambahkanPage: React.FC = () => {
             setEditingItem(null);
             setIsAddEditOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1866EF] hover:bg-blue-700 text-white font-semibold text-sm transition-colors shadow-xs shrink-0 self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1866EF] hover:bg-blue-700 text-white font-semibold text-sm transition-colors shadow-xs shrink-0 w-full sm:w-auto cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Tambah Domain / URL Sumber</span>

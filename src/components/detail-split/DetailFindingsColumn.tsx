@@ -57,16 +57,16 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
 
   // Severity Filter Dropdown placed at the subheader position
   const renderSeverityFilter = (ariaLabel: string) => (
-    <div className="flex items-center gap-2 shrink-0">
+    <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
       <span className="text-[11px] text-slate-400 hidden sm:inline">
         Klik temuan untuk sorot teks
       </span>
-      <div className="relative">
+      <div className="relative w-full sm:w-auto">
         <select
           value={severityFilter}
           onChange={(e) => setSeverityFilter(e.target.value as 'Semua' | FindingSeverity)}
           aria-label={ariaLabel}
-          className="appearance-none bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg pl-2.5 pr-7 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer shadow-2xs hover:border-slate-300"
+          className="w-full sm:w-auto appearance-none bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg pl-2.5 pr-7 py-2 sm:py-1 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer shadow-2xs hover:border-slate-300"
         >
           <option value="Semua">Semua Tingkat</option>
           <option value="Tinggi">Tingkat: Tinggi</option>
@@ -97,7 +97,7 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
           </div>
 
           {/* Subheader info with Severity Filter right at 'Klik temuan untuk sorot teks' spot */}
-          <div className="shrink-0 flex items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
             <span className="font-bold text-slate-800">
               {displayedFindings.length} Sumber Kemiripan Terdeteksi
             </span>
@@ -183,7 +183,7 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
       {activeTab === 'buku_gaya' && (
         <div className="flex-1 flex flex-col min-h-0 space-y-3.5 animate-fade-in">
           {/* Active Guide Card */}
-          <div className="shrink-0 p-4 bg-white rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div className="shrink-0 p-4 bg-white rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 Pedoman Aktif:
@@ -196,7 +196,7 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
               <button
                 type="button"
                 onClick={onOpenStyleGuideModal}
-                className="px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors shrink-0 cursor-pointer flex items-center gap-1.5"
+                className="w-full sm:w-auto justify-center px-3 py-2 sm:py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors shrink-0 cursor-pointer flex items-center gap-1.5"
               >
                 <Eye className="w-3.5 h-3.5" />
                 Lihat Buku Gaya
@@ -205,7 +205,7 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
           </div>
 
           {/* Subheader info with Severity Filter right at 'Klik temuan untuk sorot teks' spot */}
-          <div className="shrink-0 flex items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
             <span className="font-bold text-slate-800">
               {displayedFindings.length} Temuan Kaidah Redaksional
             </span>

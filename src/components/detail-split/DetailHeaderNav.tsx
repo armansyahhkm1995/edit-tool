@@ -41,12 +41,12 @@ export const DetailHeaderNav: React.FC<DetailHeaderNavProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-3 shrink-0 flex-wrap">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0 w-full sm:w-auto">
         <a
           href="https://rri.co.id/cms"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors shadow-2xs h-10"
+          className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors shadow-2xs h-10"
         >
           <ExternalLink className="w-4 h-4" />
           <span>Buka di CMS</span>
@@ -55,7 +55,7 @@ export const DetailHeaderNav: React.FC<DetailHeaderNavProps> = ({
         <button
           onClick={onRunAi}
           disabled={isAiAnalyzing}
-          className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#1866EF] hover:bg-blue-700 text-white font-semibold text-sm transition-colors shadow-sm disabled:opacity-60 h-10 cursor-pointer"
+          className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#1866EF] hover:bg-blue-700 text-white font-semibold text-sm transition-colors shadow-sm disabled:opacity-60 h-10 cursor-pointer"
         >
           <Sparkles className={`w-4 h-4 ${isAiAnalyzing ? 'animate-spin' : ''}`} />
           <span>{isAiAnalyzing ? 'Memeriksa...' : 'Periksa dengan AI'}</span>

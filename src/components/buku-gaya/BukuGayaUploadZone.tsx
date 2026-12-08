@@ -46,7 +46,7 @@ export const BukuGayaUploadZone: React.FC<BukuGayaUploadZoneProps> = ({ onUpload
           e.stopPropagation();
           fileInputRef.current?.click();
         }}
-        className="mt-4 inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#1866EF] hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm transition-colors shadow-xs cursor-pointer"
+        className="mt-4 w-full sm:w-auto justify-center inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#1866EF] hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm transition-colors shadow-xs cursor-pointer"
       >
         Pilih File PDF dari Komputer
       </button>

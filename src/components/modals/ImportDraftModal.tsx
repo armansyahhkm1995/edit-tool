@@ -159,11 +159,11 @@ export const ImportDraftModal: React.FC<ImportDraftModalProps> = ({ isOpen, onCl
           )}
         </div>
 
-        <div className="p-4 border-t border-slate-100 flex justify-end gap-2 shrink-0">
+        <div className="p-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={handleClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
+            className="w-full sm:w-auto justify-center px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
           >
             Batal
           </button>
@@ -171,7 +171,7 @@ export const ImportDraftModal: React.FC<ImportDraftModalProps> = ({ isOpen, onCl
             type="button"
             onClick={handleImport}
             disabled={items.length === 0 || loading}
-            className="px-4 py-2 text-xs font-semibold text-white bg-[#1866EF] rounded-lg hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full sm:w-auto justify-center px-4 py-2 text-xs font-semibold text-white bg-[#1866EF] rounded-lg hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             Impor {items.length > 0 ? `${items.length} Draft` : 'Draft'}
           </button>

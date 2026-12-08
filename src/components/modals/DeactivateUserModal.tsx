@@ -51,11 +51,11 @@ export const DeactivateUserModal: React.FC<DeactivateUserModalProps> = ({
           )}
         </div>
 
-        <div className="flex justify-end items-center gap-2 mt-6 pt-4 border-t border-slate-100">
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end items-stretch sm:items-center gap-2 mt-6 pt-4 border-t border-slate-100">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
+            className="w-full sm:w-auto justify-center px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
           >
             Batal
           </button>
