@@ -12,7 +12,7 @@ import { RiwayatCompareView } from '../components/riwayat/RiwayatCompareView';
 import { RiwayatSplitDetailView } from '../components/riwayat/RiwayatSplitDetailView';
 
 export const RiwayatPemeriksaanPage: React.FC = () => {
-  const { activeDraft } = useApp();
+  const { activeDraft, logActivity } = useApp();
   const { showToast } = useToast();
 
   const [selectedHistory, setSelectedHistory] = useState<CheckHistoryItem | null>(null);
@@ -33,6 +33,10 @@ export const RiwayatPemeriksaanPage: React.FC = () => {
     }
     setActiveVersionId(versionId);
     const target = DRAFT_VERSIONS_DATA.find((v) => v.id === versionId);
+    logActivity(
+      'Riwayat pemeriksaan',
+      `Mengaktifkan ${target?.version || 'versi'} sebagai draft berita pemeriksaan aktif pada ${activeDraft.artCode}`
+    );
     showToast(
       `${target?.version || 'Versi'} berhasil diaktifkan sebagai draft berita pemeriksaan aktif.`,
       'success'
@@ -107,7 +111,7 @@ export const RiwayatPemeriksaanPage: React.FC = () => {
       {/* Page Heading */}
       <div>
         <h1 className="text-xl font-bold text-blue-700 tracking-tight">
-          50 riwayat & Audit Pemeriksaan AI
+          50 Riwayat & Audit Pemeriksaan AI
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl leading-relaxed">
           Catatan permanen dari semua aktivitas pemeriksaan AI dan keputusan tindak lanjut editor.

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import {
   User,
   CMSDraft,
-  FindingStatus,
+  AuditCategory,
   WhitelistSource,
   StyleGuideVersion,
   AIProviderConfig,
@@ -22,7 +22,15 @@ import {
 } from '../data/mockData';
 import { useToast } from './ToastContext';
 
-type SourceCategory = 'Pengecualian sumber' | 'Sumber ditambahkan';
+interface AuditActor {
+  name: string;
+  role: AuditLogItem['userRole'];
+  ip: string;
+}
+
+const ADMIN_IP = '10.20.4.118';
+const EDITOR_IP = '10.20.4.102';
+const UNKNOWN_IP = '192.168.1.55';
 
 /** Normalisasi domain/URL agar perbandingan tidak terpengaruh protokol, www, huruf besar, atau garis miring akhir. */
 const normalizeSource = (value: string): string =>
@@ -60,7 +68,6 @@ interface AppContextType {
   setActiveDraft: (draft: CMSDraft) => void;
   setActiveTab: (tab: 'kemiripan' | 'buku_gaya' | 'seo') => void;
   setSelectedFindingId: (id: string | null) => void;
-  updateFindingStatus: (findingId: string, status: FindingStatus, ignoreReason?: string) => void;
   runAiInspection: (draftId: string) => void;
   addWhitelist: (domain: string, reason: string) => boolean;
   updateWhitelist: (id: string, domain: string, reason: string) => boolean;
@@ -78,9 +85,17 @@ interface AppContextType {
   pullNewDraftsFromCMS: () => void;
   login: (identifier: string, password: string) => LoginResult;
   logout: () => void;
+  /** Mencatat aktivitas pengguna aktif ke Audit Log. */
+  logActivity: (category: AuditCategory, detail: string) => void;
 }
 
-const ADMIN_ONLY_PAGES = ['buku-gaya', 'manajemen-pengguna', 'konfigurasi-provider', 'audit-log'];
+const ADMIN_ONLY_PAGES = [
+  'buku-gaya',
+  'manajemen-pengguna',
+  'konfigurasi-provider',
+  'dokumentasi-developer',
+  'audit-log',
+];
 
 const stripPassword = (user: User): User => {
   const { password: _password, ...rest } = user;
@@ -149,6 +164,28 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     localStorage.setItem('rri_editools_page', currentPage);
   }, [currentPage]);
 
+  const currentActor = (): AuditActor => ({
+    name: currentUser.name,
+    role: currentUser.role === 'admin' ? 'Administrator' : 'Editor',
+    ip: currentUser.role === 'admin' ? ADMIN_IP : EDITOR_IP,
+  });
+
+  const writeAuditLog = (category: AuditCategory, detail: string, actor: AuditActor = currentActor()) => {
+    const newLog: AuditLogItem = {
+      id: `log-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      timestamp: formatNow(),
+      timezone: 'Asia/Jakarta (WIB)',
+      userName: actor.name,
+      userRole: actor.role,
+      category,
+      detail,
+      ip: actor.ip,
+    };
+    setAuditLogs((prev) => [newLog, ...prev]);
+  };
+
+  const logActivity = (category: AuditCategory, detail: string) => writeAuditLog(category, detail);
+
   const switchRole = (role: 'admin' | 'editor') => {
     if (role === 'admin') {
       const admin = users.find((u) => u.role === 'admin') || mockUsers[0];
@@ -175,9 +212,19 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     );
 
     if (!user || !user.password || user.password !== password) {
+      writeAuditLog(
+        'Login',
+        `Gagal masuk: NIP/email atau kata sandi salah (${identifier.trim() || 'kosong'})`,
+        { name: identifier.trim() || 'Tidak diketahui', role: 'Tidak diketahui', ip: UNKNOWN_IP }
+      );
       return { ok: false, error: 'NIP/email atau kata sandi salah.' };
     }
     if (user.status !== 'active') {
+      writeAuditLog('Login', 'Gagal masuk: akun dinonaktifkan', {
+        name: user.name,
+        role: user.role === 'admin' ? 'Administrator' : 'Editor',
+        ip: UNKNOWN_IP,
+      });
       return { ok: false, error: 'Akun Anda dinonaktifkan. Hubungi administrator.' };
     }
 
@@ -189,6 +236,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     localStorage.setItem('rri_editools_auth', 'true');
     localStorage.setItem('rri_editools_page', 'daftar-draf');
 
+    writeAuditLog(
+      'Login',
+      `Berhasil masuk ke Editools menggunakan ${clean === user.email.toLowerCase() ? 'email' : 'NIP'}`,
+      {
+        name: user.name,
+        role: user.role === 'admin' ? 'Administrator' : 'Editor',
+        ip: user.role === 'admin' ? ADMIN_IP : EDITOR_IP,
+      }
+    );
     showToast(
       `Login berhasil sebagai ${user.role === 'admin' ? 'Administrator' : 'Editor'}: ${user.name}`,
       'success',
@@ -198,6 +254,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   const logout = () => {
+    writeAuditLog('Login', 'Keluar dari Editools');
     setIsAuthenticated(false);
     localStorage.removeItem('rri_editools_auth');
     localStorage.removeItem('rri_editools_user');
@@ -209,44 +266,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     showToast('Anda telah berhasil keluar dari sistem.', 'info');
   };
 
-  const updateFindingStatus = (
-    findingId: string,
-    status: FindingStatus,
-    ignoreReason?: string
-  ) => {
-    setActiveDraft((prev) => {
-      const updatedFindings = prev.findings.map((f) => {
-        if (f.id === findingId) {
-          return {
-            ...f,
-            status,
-            ignoreReason: status === 'Diabaikan' ? ignoreReason : f.ignoreReason,
-            decisionNote: `Diputuskan oleh ${currentUser.name} (${currentUser.role === 'admin' ? 'Admin' : 'Editor'})`,
-          };
-        }
-        return f;
-      });
-
-      // Recalculate violation count
-      const activeViolations = updatedFindings.filter((f) => f.status !== 'Telah Diperbaiki' && f.status !== 'Diabaikan').length;
-
-      return {
-        ...prev,
-        findings: updatedFindings,
-        violationCount: activeViolations,
-        checkStatus: activeViolations === 0 ? 'Aman' : 'Pelanggaran',
-      };
-    });
-
-    // Update in drafts list too
-    setDrafts((prev) =>
-      prev.map((d) => (d.id === activeDraft.id ? { ...d, checkStatus: 'Aman' } : d))
-    );
-
-    showToast('Status temuan berhasil diperbarui', 'success', 'Modul Analisis & Detail Draf');
-  };
-
   const runAiInspection = (draftId: string) => {
+    const actor = currentActor();
     setIsAiAnalyzing(true);
     showToast('Memulai pemeriksaan AI pada draft berita...', 'info', 'AI Engine');
 
@@ -261,24 +282,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         aiDetectionLevel: 'Aman',
       }));
 
-      // Add to audit log
-      const newLog: AuditLogItem = {
-        id: `log-${Date.now()}`,
-        timestamp: new Date().toLocaleString('id-ID', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
-        timezone: 'Asia/Jakarta (WIB)',
-        userName: currentUser.name,
-        userRole: currentUser.role === 'admin' ? 'Administrator' : 'Editor',
-        category: 'Persetujuan provider',
-        detail: `Menjalankan pemeriksaan AI komprehensif pada ${activeDraft.artCode} - ${activeDraft.title.substring(0, 40)}...`,
-        ip: '10.20.4.102',
-      };
-      setAuditLogs((prev) => [newLog, ...prev]);
+      const ref = `${activeDraft.artCode} - ${activeDraft.title.substring(0, 40)}...`;
+      const count = (cat: 'kemiripan' | 'buku_gaya' | 'seo') =>
+        activeDraft.findings.filter((f) => f.category === cat).length;
+      writeAuditLog('Pemeriksaan kemiripan', `Menjalankan pemeriksaan kemiripan pada ${ref} (skor 18.4%, ${count('kemiripan')} temuan)`, actor);
+      writeAuditLog('Pemeriksaan deteksi AI', `Menjalankan pemeriksaan deteksi penulisan AI pada ${ref} (skor 12%)`, actor);
+      writeAuditLog('Pemeriksaan buku gaya', `Menjalankan pemeriksaan kepatuhan Buku Gaya pada ${ref} (${count('buku_gaya')} pelanggaran)`, actor);
+      writeAuditLog('Pemeriksaan SEO & AI-Search', `Menjalankan pemeriksaan SEO & AI-Search pada ${ref} (${count('seo')} usulan)`, actor);
 
       showToast(
         'Analisis selesai. Hasil evaluasi tata bahasa, SEO, dan kemiripan telah dimuat',
@@ -289,24 +299,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   const pullNewDraftsFromCMS = () => {
+    const actor = currentActor();
     showToast('Menghubungkan ke CMS RRI untuk sinkronisasi draft berita...', 'info');
     setTimeout(() => {
+      writeAuditLog('Sinkronisasi CMS', 'Menarik 3 draft berita terbaru dari CMS RRI', actor);
       showToast('Berhasil menarik 3 draft berita terbaru dari CMS RRI', 'success');
     }, 1200);
-  };
-
-  const addAuditLog = (category: SourceCategory, detail: string) => {
-    const newLog: AuditLogItem = {
-      id: `log-${Date.now()}`,
-      timestamp: formatNow(),
-      timezone: 'Asia/Jakarta (WIB)',
-      userName: currentUser.name,
-      userRole: currentUser.role === 'admin' ? 'Administrator' : 'Editor',
-      category,
-      detail,
-      ip: '10.20.4.102',
-    };
-    setAuditLogs((prev) => [newLog, ...prev]);
   };
 
   /**
@@ -353,8 +351,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const addWhitelist = (domain: string, reason: string): boolean => {
     if (!validateSource(domain, 'whitelist')) return false;
     setWhitelist((prev) => [createSource(domain, reason), ...prev]);
+    logActivity('Sumber dikecualikan', `Menambahkan sumber dikecualikan: ${domain}`);
     showToast(
-      'Sumber dikecualikan baru berhasil ditambahkan ke daftar (Whitelist)',
+      'Sumber dikecualikan baru berhasil ditambahkan ke daftar',
       'success',
       'Modul Sumber Dikecualikan'
     );
@@ -370,12 +369,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           : item
       )
     );
+    logActivity('Sumber dikecualikan', `Memperbarui sumber dikecualikan: ${domain}`);
     showToast('Data sumber dikecualikan berhasil diperbarui', 'success', 'Modul Sumber Dikecualikan');
     return true;
   };
 
   const deleteWhitelist = (id: string) => {
+    const target = whitelist.find((item) => item.id === id);
     setWhitelist((prev) => prev.filter((item) => item.id !== id));
+    logActivity('Sumber dikecualikan', `Menghapus sumber dikecualikan: ${target?.domain ?? id}`);
     showToast(
       'Sumber dikecualikan berhasil dihapus. Domain ini akan kembali dihitung dalam skor kemiripan',
       'success',
@@ -386,7 +388,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const addAddedSource = (domain: string, reason: string): boolean => {
     if (!validateSource(domain, 'added')) return false;
     setAddedSources((prev) => [createSource(domain, reason), ...prev]);
-    addAuditLog('Sumber ditambahkan', `Menambahkan sumber referensi pembanding AI: ${domain}`);
+    logActivity('Sumber ditambahkan', `Menambahkan sumber referensi pembanding AI: ${domain}`);
     showToast(
       'Sumber baru berhasil ditambahkan sebagai referensi pembanding AI',
       'success',
@@ -404,7 +406,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           : item
       )
     );
-    addAuditLog('Sumber ditambahkan', `Memperbarui sumber referensi pembanding AI: ${domain}`);
+    logActivity('Sumber ditambahkan', `Memperbarui sumber referensi pembanding AI: ${domain}`);
     showToast('Data sumber ditambahkan berhasil diperbarui', 'success', 'Modul Sumber Ditambahkan');
     return true;
   };
@@ -412,7 +414,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const deleteAddedSource = (id: string) => {
     const target = addedSources.find((item) => item.id === id);
     setAddedSources((prev) => prev.filter((item) => item.id !== id));
-    addAuditLog(
+    logActivity(
       'Sumber ditambahkan',
       `Menghapus sumber referensi pembanding AI: ${target?.domain ?? id}`
     );
@@ -424,6 +426,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   const setActiveStyleGuide = (id: string) => {
+    const target = styleGuides.find((sg) => sg.id === id);
+    logActivity('Buku gaya', `Mengaktifkan Buku Gaya ${target?.version ?? ''} (${target?.filename ?? id}) sebagai referensi utama AI`);
     setStyleGuides((prev) =>
       prev.map((sg) => ({
         ...sg,
@@ -462,6 +466,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       ],
     };
     setStyleGuides((prev) => [newSg, ...prev]);
+    logActivity('Buku gaya', `Mengunggah Buku Gaya ${filename} (${newVersionNum})`);
     showToast(
       'Dokumen Buku Gaya berhasil diunggah dan teks siap ditinjau',
       'success',
@@ -480,6 +485,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       status: 'active',
     };
     setUsers((prev) => [...prev, newUser]);
+    logActivity('Manajemen akun', `Menambahkan pengguna baru: ${name} (${role === 'admin' ? 'Administrator' : 'Editor'})`);
     showToast('Pengguna baru berhasil ditambahkan ke dalam sistem', 'success', 'Modul Manajemen Pengguna');
   };
 
@@ -495,6 +501,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         u.id === id ? { ...u, name, email, role, ...(password ? { password } : {}) } : u
       )
     );
+    logActivity('Manajemen akun', `Memperbarui data pengguna: ${name} (${role === 'admin' ? 'Administrator' : 'Editor'})${password ? ', kata sandi diubah' : ''}`);
     showToast('Peran dan hak akses pengguna berhasil diperbarui', 'success', 'Modul Manajemen Pengguna');
   };
 
@@ -514,6 +521,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         u.id === id ? { ...u, status: nextStatus } : u
       )
     );
+    logActivity('Manajemen akun', `${nextStatus === 'inactive' ? 'Menonaktifkan' : 'Mengaktifkan kembali'} akun pengguna: ${target?.name ?? id}`);
     if (nextStatus === 'inactive') {
       showToast(`Pengguna ${target?.name || ''} telah dinonaktifkan`, 'warning', 'Modul Manajemen Pengguna');
     } else {
@@ -532,6 +540,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
     const target = users.find((u) => u.id === id);
     setUsers((prev) => prev.filter((u) => u.id !== id));
+    logActivity('Manajemen akun', `Menghapus akun pengguna: ${target?.name ?? id}`);
     showToast(
       `Pengguna ${target?.name || ''} berhasil dihapus dari sistem`,
       'success',
@@ -540,11 +549,32 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   const updateAIConfig = (config: Partial<AIProviderConfig>) => {
+    const changes: string[] = [];
+    const diff = (
+      label: string,
+      key: keyof AIProviderConfig,
+      unit: string
+    ) => {
+      const next = config[key];
+      if (next !== undefined && next !== aiConfig[key]) {
+        changes.push(`Mengubah ambang batas ${label} dari ${aiConfig[key]}${unit} menjadi ${next}${unit}`);
+      }
+    };
+    diff('Deteksi Kemiripan (Plagiarisme)', 'similarityThreshold', '%');
+    diff('Kepatuhan Buku Gaya Editorial', 'styleGuideThreshold', ' pelanggaran');
+    diff('Optimasi SEO & AI-Search', 'seoThreshold', ' skor');
+    diff('Deteksi Penulisan AI', 'aiDetectionThreshold', '%');
+
     setAiConfig((prev) => ({ ...prev, ...config }));
+    if (changes.length === 0) {
+      logActivity('Konfigurasi ambang batas', 'Menyimpan konfigurasi ambang batas tanpa perubahan nilai');
+    } else {
+      changes.forEach((c) => logActivity('Konfigurasi ambang batas', c));
+    }
     showToast(
-      'Konfigurasi provider AI dan arsitektur mesin berhasil disimpan',
+      'Konfigurasi ambang batas berhasil disimpan',
       'success',
-      'Modul Konfigurasi Provider'
+      'Modul Konfigurasi Ambang Batas'
     );
   };
 
@@ -572,7 +602,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         setActiveDraft,
         setActiveTab,
         setSelectedFindingId,
-        updateFindingStatus,
         runAiInspection,
         addWhitelist,
         updateWhitelist,
@@ -590,6 +619,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         pullNewDraftsFromCMS,
         login,
         logout,
+        logActivity,
       }}
     >
       {children}

@@ -38,7 +38,7 @@ export const SumberDitambahkanPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-blue-700 tracking-tight">
-            {addedSources.length} daftar Sumber Ditambahkan
+            {addedSources.length} Daftar Sumber Ditambahkan
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl leading-relaxed">
             Kelola daftar URL atau domain portal berita lain yang dijadikan referensi pembanding

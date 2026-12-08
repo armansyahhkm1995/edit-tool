@@ -9,6 +9,7 @@ import {
   User,
   Settings,
   ShieldCheck,
+  Code2,
   LogOut,
   ChevronRight,
   X,
@@ -183,6 +184,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
                 <ChevronRight
                   className={`w-3.5 h-3.5 shrink-0 ${
                     currentPage === 'konfigurasi-provider' ? 'text-white' : 'text-slate-400'
+                  }`}
+                />
+              </button>
+
+              <button
+                onClick={() => handleNav('dokumentasi-developer')}
+                className={`w-full ${navItemClass(currentPage === 'dokumentasi-developer')}`}
+              >
+                <div className="flex items-center gap-2.5 truncate">
+                  <Code2 className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Dokumentasi Developer</span>
+                </div>
+                <ChevronRight
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    currentPage === 'dokumentasi-developer' ? 'text-white' : 'text-slate-400'
                   }`}
                 />
               </button>

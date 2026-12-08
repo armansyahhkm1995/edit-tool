@@ -1,5 +1,6 @@
 import React from 'react';
 import { Search } from 'lucide-react';
+import { AUDIT_CATEGORIES } from '../../types';
 
 interface AuditLogFilterBarProps {
   searchTerm: string;
@@ -44,11 +45,11 @@ export const AuditLogFilterBar: React.FC<AuditLogFilterBarProps> = ({
             className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-blue-500 cursor-pointer"
           >
             <option value="">Semua Kategori Aktivitas</option>
-            <option value="Login">Login</option>
-            <option value="Buku gaya">Buku gaya</option>
-            <option value="Pengecualian sumber">Pengecualian sumber</option>
-            <option value="Sumber ditambahkan">Sumber ditambahkan</option>
-            <option value="Manajemen akun">Manajemen akun</option>
+            {AUDIT_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
           </select>
         </div>
 

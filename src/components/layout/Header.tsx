@@ -36,15 +36,21 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
       case 'sumber-ditambahkan':
         return 'Daftar Sumber Ditambahkan';
       case 'sumber-pengecualian':
-        return 'Daftar Sumber Dikecualikan (Whitelist)';
+        return 'Daftar Sumber Dikecualikan';
       case 'buku-gaya':
         return 'Buku Gaya Redaksi';
       case 'manajemen-pengguna':
         return 'Manajemen Pengguna';
       case 'konfigurasi-provider':
         return 'Konfigurasi Kemiripan';
+      case 'dokumentasi-developer':
+        return 'Dokumentasi Developer';
       case 'audit-log':
         return 'Audit Log & Keamanan';
+      case 'error-401':
+        return 'Error 401';
+      case 'error-500':
+        return 'Error 500';
       case 'error-403':
         return 'Error 403';
       case 'error-404':

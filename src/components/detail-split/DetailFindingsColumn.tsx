@@ -164,13 +164,6 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
                       {finding.recommendation}
                     </div>
 
-                    {/* Historical Editor Decision if in Riwayat (no 'Belum Diperbaiki' or 'Sudah Ditandai' badge) */}
-                    {isRiwayat && (finding.status === 'Telah Diperbaiki' || finding.status === 'Diterima' || finding.status === 'Diabaikan') && (
-                      <div className="mt-2.5 p-2 bg-slate-100/90 border border-slate-200 rounded-lg text-[11px] text-slate-700 flex items-center justify-between">
-                        <span className="font-semibold text-slate-800">Keputusan Editor:</span>
-                        <span className="font-bold text-blue-700">{finding.status}</span>
-                      </div>
-                    )}
 
                     <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400 font-medium">
                       <span>Lokasi: Paragraf {finding.paragraphIndex || 2}</span>
@@ -273,13 +266,6 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
                       {finding.recommendation}
                     </div>
 
-                    {/* Historical Editor Decision if in Riwayat (no 'Belum Diperbaiki' or 'Sudah Ditandai' badge) */}
-                    {isRiwayat && (finding.status === 'Telah Diperbaiki' || finding.status === 'Diterima' || finding.status === 'Diabaikan') && (
-                      <div className="mt-2.5 p-2 bg-slate-100/90 border border-slate-200 rounded-lg text-[11px] text-slate-700 flex items-center justify-between">
-                        <span className="font-semibold text-slate-800">Keputusan Editor:</span>
-                        <span className="font-bold text-blue-700">{finding.status}</span>
-                      </div>
-                    )}
 
                     <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400 font-medium">
                       <span>Lokasi: Paragraf {finding.paragraphIndex || 3}</span>
@@ -410,13 +396,6 @@ export const DetailFindingsColumn: React.FC<DetailFindingsColumnProps> = ({
                       {finding.recommendation}
                     </div>
 
-                    {/* Historical Editor Decision if in Riwayat (no 'Belum Diperbaiki' or 'Sudah Ditandai' badge) */}
-                    {isRiwayat && (finding.status === 'Telah Diperbaiki' || finding.status === 'Diterima' || finding.status === 'Diabaikan') && (
-                      <div className="mt-2.5 p-2 bg-slate-100/90 border border-slate-200 rounded-lg text-[11px] text-slate-700 flex items-center justify-between">
-                        <span className="font-semibold text-slate-800">Keputusan Editor:</span>
-                        <span className="font-bold text-blue-700">{finding.status}</span>
-                      </div>
-                    )}
 
                     <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400 font-medium">
                       <span>Target: Paragraf {finding.paragraphIndex || 1}</span>

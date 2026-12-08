@@ -11,10 +11,9 @@ export interface User {
 }
 
 export type ArticleStatus = 'Draft' | 'Pending' | 'Publish' | 'Review';
-export type CMSStatus = 'Menunggu Review' | 'Diterima' | 'Diabaikan' | 'Telah Diperbaiki' | 'Draf' | 'Terbit' | ArticleStatus;
+export type CMSStatus = 'Menunggu Review' | 'Draf' | 'Terbit' | ArticleStatus;
 export type CheckStatus = 'Belum Diperiksa' | 'Aman' | 'Pelanggaran';
 export type FindingSeverity = 'Tinggi' | 'Sedang' | 'Rendah';
-export type FindingStatus = 'Belum Ditandai' | 'Sudah Ditandai' | 'Diterima' | 'Diabaikan' | 'Telah Diperbaiki';
 export type FindingCategory = 'kemiripan' | 'buku_gaya' | 'seo';
 
 export interface FindingItem {
@@ -22,7 +21,6 @@ export interface FindingItem {
   code: string; // e.g. "Temuan #KMP-01"
   category: FindingCategory;
   severity: FindingSeverity;
-  status: FindingStatus;
   title: string;
   matchedSnippet: string;
   similarityPercent?: number;
@@ -30,8 +28,6 @@ export interface FindingItem {
   aiIndication?: string;
   ruleViolated?: string;
   recommendation: string;
-  ignoreReason?: string;
-  decisionNote?: string;
   paragraphIndex?: number;
 }
 
@@ -71,9 +67,6 @@ export interface CheckHistoryItem {
   similarityScore: string;
   similarityLevel: 'Rendah' | 'Sedang' | 'Tinggi';
   findingsCount: number;
-  fixedCount: number;
-  acceptedCount: number;
-  ignoredCount: number;
   editor?: string;
   styleGuideCount?: number;
   styleGuideScore?: string;
@@ -113,11 +106,6 @@ export interface StyleGuideVersion {
 }
 
 export interface AIProviderConfig {
-  activeLlm: 'claude-3-5-sonnet' | 'gemini-3-8-flash' | 'gpt-oss-120b';
-  claudeApiKey: string;
-  geminiApiKey: string;
-  similarityEngine: 'inhouse' | 'external';
-  externalApiKey: string;
   similarityThreshold: number;
   styleGuideThreshold: number;
   seoThreshold: number;
@@ -125,13 +113,43 @@ export interface AIProviderConfig {
   aiDetectionThreshold: number;
 }
 
+export type AuditCategory =
+  | 'Login'
+  | 'Sinkronisasi CMS'
+  | 'Pemeriksaan kemiripan'
+  | 'Pemeriksaan deteksi AI'
+  | 'Pemeriksaan buku gaya'
+  | 'Pemeriksaan SEO & AI-Search'
+  | 'Riwayat pemeriksaan'
+  | 'Buku gaya'
+  | 'Sumber dikecualikan'
+  | 'Sumber ditambahkan'
+  | 'Konfigurasi ambang batas'
+  | 'Manajemen akun';
+
+/** Daftar kategori aktivitas (dipakai filter Audit Log). */
+export const AUDIT_CATEGORIES: AuditCategory[] = [
+  'Login',
+  'Sinkronisasi CMS',
+  'Pemeriksaan kemiripan',
+  'Pemeriksaan deteksi AI',
+  'Pemeriksaan buku gaya',
+  'Pemeriksaan SEO & AI-Search',
+  'Riwayat pemeriksaan',
+  'Buku gaya',
+  'Sumber dikecualikan',
+  'Sumber ditambahkan',
+  'Konfigurasi ambang batas',
+  'Manajemen akun',
+];
+
 export interface AuditLogItem {
   id: string;
   timestamp: string;
   timezone: string;
   userName: string;
-  userRole: 'Admin' | 'Administrator' | 'Editor';
-  category: 'Login' | 'Buku gaya' | 'Pengecualian sumber' | 'Sumber ditambahkan' | 'Manajemen akun' | 'Persetujuan provider';
+  userRole: 'Administrator' | 'Editor' | 'Tidak diketahui';
+  category: AuditCategory;
   detail: string;
   ip: string;
 }

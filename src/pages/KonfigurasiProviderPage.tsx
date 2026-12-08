@@ -4,7 +4,7 @@ import { useToast } from '../context/ToastContext';
 import { Copy, BookOpen, Search, Bot, Sliders } from 'lucide-react';
 
 export const KonfigurasiProviderPage: React.FC = () => {
-  const { aiConfig, updateAIConfig } = useApp();
+  const { aiConfig, updateAIConfig, logActivity } = useApp();
   const { showToast } = useToast();
 
   const [similarityThreshold, setSimilarityThreshold] = useState(aiConfig.similarityThreshold ?? 20);
@@ -21,7 +21,6 @@ export const KonfigurasiProviderPage: React.FC = () => {
       aiSearchThreshold: seoThreshold,
       aiDetectionThreshold,
     });
-    showToast('Konfigurasi ambang batas semua matriks berhasil disimpan', 'success');
   };
 
   const handleReset = () => {
@@ -29,6 +28,7 @@ export const KonfigurasiProviderPage: React.FC = () => {
     setStyleGuideThreshold(aiConfig.styleGuideThreshold ?? 3);
     setSeoThreshold(aiConfig.seoThreshold ?? 75);
     setAiDetectionThreshold(aiConfig.aiDetectionThreshold ?? 30);
+    logActivity('Konfigurasi ambang batas', 'Mengembalikan isian ambang batas ke pengaturan awal (belum disimpan)');
     showToast('Konfigurasi ambang batas dikembalikan ke pengaturan awal', 'info');
   };
 

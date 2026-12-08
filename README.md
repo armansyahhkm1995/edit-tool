@@ -26,9 +26,9 @@ Portal Pemeriksa Naskah Redaksi Radio Republik Indonesia (RRI Editools) berbasis
    - Daftar domain/URL portal berita lain yang dijadikan referensi pembanding AI saat memeriksa kemiripan.
    - Modal Tambah, Perbarui, dan Hapus. Domain yang sama tidak boleh ada di Sumber Dikecualikan dan Sumber Ditambahkan sekaligus.
 
-   **Daftar Sumber Dikecualikan / Whitelist (`SumberPengecualianPage`)** — Admin & Editor
+   **Daftar Sumber Dikecualikan (`SumberPengecualianPage`)** — Admin & Editor
    - Pengelolaan domain berita terverifikasi (misal: Antara News) agar tidak menambah persentase plagiarisme draf.
-   - Modal Tambah, Perbarui, dan Hapus Whitelist.
+   - Modal Tambah, Perbarui, dan Hapus sumber dikecualikan.
 
 6. **Pengelolaan Buku Gaya Redaksi (`BukuGayaPage`)**
    - Pengunggahan dokumen panduan gaya redaksi format PDF (*Dropzone*).
@@ -41,12 +41,13 @@ Portal Pemeriksa Naskah Redaksi Radio Republik Indonesia (RRI Editools) berbasis
    - Modal Tambah Pengguna (dengan Kata Sandi), Edit Data Pengguna, dan Nonaktifkan Akun.
 
 8. **Audit Log Sistem & Rekam Jejak Keamanan (`AuditLogPage`)**
-   - Pemantauan kronologis aktivitas autentikasi, perubahan konfigurasi, upload buku gaya, dan manajemen pengguna.
+   - Mencatat seluruh interaksi Administrator dan Editor: login/logout, sinkronisasi CMS, pemeriksaan AI per aspek (kemiripan, deteksi AI, buku gaya, SEO & AI-Search), riwayat, buku gaya, sumber dikecualikan/ditambahkan, ambang batas, dan manajemen akun.
 
-9. **Konfigurasi Layanan & Parameter AI (`KonfigurasiProviderPage`)**
-   - Pilihan model LLM (Anthropic Claude 3.5 Sonnet, Gemini 3.8 Flash, GPT-OSS 120B).
-   - Pengaturan arsitektur mesin deteksi (*In-House Vector DB* vs *External API*).
-   - Konfigurasi ambang batas (*threshold*) skor toleransi kemiripan naskah.
+9. **Konfigurasi Ambang Batas (`KonfigurasiProviderPage`)**
+   - Ambang batas Deteksi Kemiripan, Kepatuhan Buku Gaya, Optimasi SEO & AI-Search, dan Deteksi Penulisan AI.
+
+   **Dokumentasi Developer (`DokumentasiDeveloperPage`)** — khusus developer (Admin)
+   - Katalog Toast (success/warning/error/info) dan dokumentasi halaman Error & Empty state.
 
 10. **Pusat Notifikasi (`NotifikasiPage`)**
     - Notifikasi aktivitas sistem terkelompok (Hari Ini & Kemarin).

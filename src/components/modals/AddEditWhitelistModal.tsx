@@ -83,7 +83,7 @@ export const AddEditWhitelistModal: React.FC<AddEditWhitelistModalProps> = ({
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               {isAdded ? 'Domain / URL portal berita yang ingin ditambahkan' : 'Domain / URL yang ingin dikecualikan'}{' '}
-              {isEditMode ? '' : '*'}
+              {isEditMode ? null : <span className="text-red-500">*</span>}
             </label>
             <input
               type="text"
@@ -97,7 +97,7 @@ export const AddEditWhitelistModal: React.FC<AddEditWhitelistModalProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              {isAdded ? 'Keterangan' : 'Alasan Dikecualikan'} {isEditMode ? '' : '*'}
+              {isAdded ? 'Keterangan' : 'Alasan Dikecualikan'} {isEditMode ? null : <span className="text-red-500">*</span>}
             </label>
             <textarea
               value={reason}

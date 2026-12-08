@@ -38,10 +38,10 @@ export const SumberPengecualianPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-blue-700 tracking-tight">
-            50 daftar Sumber Dikecualikan (Whitelist)
+            {whitelist.length} Daftar Sumber Dikecualikan
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl leading-relaxed">
-            Kelola daftar URL atau domain (whitelist) yang dikecualikan dari kalkulasi skor
+            Kelola daftar URL atau domain yang dikecualikan dari kalkulasi skor
             kemiripan AI. Kutipan dari sumber di daftar ini tidak akan menambah persentase
             plagiarisme draft berita.
           </p>

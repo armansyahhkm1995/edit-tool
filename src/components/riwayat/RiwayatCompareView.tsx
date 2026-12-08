@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { CheckHistoryItem } from '../../types';
 import { useToast } from '../../context/ToastContext';
+import { useApp } from '../../context/AppContext';
 
 interface RiwayatCompareViewProps {
   selectedHistory: CheckHistoryItem;
@@ -20,6 +21,7 @@ export const RiwayatCompareView: React.FC<RiwayatCompareViewProps> = ({
   onBackToHistory,
 }) => {
   const { showToast } = useToast();
+  const { logActivity } = useApp();
 
   const liveArticleDate = selectedHistory.time || '06 Nov 2026, 14:45';
   const aiSimulatedDate = selectedHistory.time || '06 Nov 2026, 14:15';
@@ -32,6 +34,7 @@ export const RiwayatCompareView: React.FC<RiwayatCompareViewProps> = ({
       'Sinyal telemetri pertama tertangkap stasiun pengendali bumi di Biak 12 menit pasca lepas landas. Dalam taklimat resminya, Kepala Badan Riset dan Inovasi Nasional (BRIN) mengonfirmasi seluruh subsistem satelit berfungsi prima dalam lintasan orbit nominal.\n\n' +
       'Keberhasilan misi ini ditargetkan memperluas konektivitas internet 5G untuk ribuan fasilitas publik, puskesmas terluar, pos perbatasan negara, dan sekolah di kawasan Terdepan, Terluar, dan Tertinggal (3T) di penjuru Indonesia Timur.';
     navigator.clipboard.writeText(fullAiText);
+    logActivity('Riwayat pemeriksaan', `Menyalin draft berita rekomendasi AI dari riwayat ${selectedHistory.draftArtCode}`);
     showToast('Draft berita rekomendasi AI berhasil disalin ke clipboard', 'success');
   };
 

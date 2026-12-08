@@ -38,7 +38,7 @@ export const AuditLogPage: React.FC = () => {
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl leading-relaxed">
           Pantau rekam jejak keamanan aplikasi secara komprehensif. Mencakup riwayat login, perubahan
-          hak akses, penyesuaian parameter AI, dan log galat sistem.
+          hak akses, pemeriksaan AI, pengelolaan sumber dan buku gaya, serta perubahan ambang batas.
         </p>
       </div>
 

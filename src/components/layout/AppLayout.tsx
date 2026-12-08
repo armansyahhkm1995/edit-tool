@@ -12,6 +12,7 @@ import { BukuGayaPage } from '../../pages/BukuGayaPage';
 import { ManajemenPenggunaPage } from '../../pages/ManajemenPenggunaPage';
 import { KonfigurasiProviderPage } from '../../pages/KonfigurasiProviderPage';
 import { AuditLogPage } from '../../pages/AuditLogPage';
+import { DokumentasiDeveloperPage } from '../../pages/DokumentasiDeveloperPage';
 import { ErrorStatePage } from '../../pages/ErrorStatePage';
 
 export const AppLayout: React.FC = () => {
@@ -57,6 +58,12 @@ export const AppLayout: React.FC = () => {
         ) : (
           <ErrorStatePage code={403} />
         );
+      case 'dokumentasi-developer':
+        return currentUser.role === 'admin' ? (
+          <DokumentasiDeveloperPage />
+        ) : (
+          <ErrorStatePage code={403} />
+        );
       case 'audit-log':
         return currentUser.role === 'admin' ? (
           <AuditLogPage />
@@ -65,6 +72,10 @@ export const AppLayout: React.FC = () => {
         );
 
       // Error States
+      case 'error-401':
+        return <ErrorStatePage code={401} />;
+      case 'error-500':
+        return <ErrorStatePage code={500} />;
       case 'error-403':
         return <ErrorStatePage code={403} />;
       case 'error-404':
