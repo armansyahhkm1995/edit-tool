@@ -61,7 +61,72 @@ export const RiwayatVersionsView: React.FC<RiwayatVersionsViewProps> = ({
           </span>
         </div>
 
-        <div className="border border-slate-200 rounded-lg overflow-hidden">
+        {/* Mobile: daftar kartu */}
+        <div className="md:hidden border border-slate-200 rounded-lg divide-y divide-slate-100 overflow-hidden">
+          {versions.map((v) => {
+            const isActive = v.id === activeVersionId;
+            const tone = (ok: boolean, mid: boolean) =>
+              ok
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                : mid
+                ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                : 'bg-red-50 text-red-700 border border-red-200';
+            const chip = (label: string, text: string, cls: string) => (
+              <div className="min-w-0">
+                <p className="text-[10px] uppercase tracking-wide text-slate-400 font-semibold mb-1">{label}</p>
+                <span className={`inline-flex items-center px-2 py-1 rounded-full text-[11px] font-semibold ${cls}`}>{text}</span>
+              </div>
+            );
+            return (
+              <div key={v.id} className="p-4 bg-white">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-slate-900 text-sm">{v.version}</span>
+                    {isActive && (
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                        Aktif
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onToggleVersion(v.id)}
+                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer shrink-0 ${
+                      isActive ? 'bg-[#1866EF]' : 'bg-slate-300'
+                    }`}
+                    title={isActive ? 'Versi ini sedang aktif' : 'Klik untuk aktifkan versi ini'}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                        isActive ? 'translate-x-4.5' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+                <p className={`mt-1 text-xs font-semibold ${v.isAI ? 'text-[#1866EF]' : 'text-slate-900'}`}>
+                  {v.createdBy} <span className="text-slate-400 font-normal">· {v.createdAt}</span>
+                </p>
+                <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{v.changeSummary}</p>
+                <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5">
+                  {chip('Deteksi AI', v.aiDetection, tone(v.aiDetection.includes('Aman'), v.aiDetection.includes('Sedang') || v.aiDetection.includes('Perlu')))}
+                  {chip('Kemiripan', v.similarityScore, tone(v.similarityScore.includes('Rendah') || v.similarityScore.includes('Aman'), v.similarityScore.includes('Sedang')))}
+                  {chip('Buku Gaya', v.styleGuideScore, tone(v.styleGuideScore.includes('Aman') || v.styleGuideScore.includes('Sesuai'), v.styleGuideScore.includes('Sedang')))}
+                  {chip('SEO & AI-Search', v.seoAiScore, tone(v.seoAiScore.includes('Optimal') || v.seoAiScore.includes('Aman'), v.seoAiScore.includes('Cukup') || v.seoAiScore.includes('Perlu')))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onSelectCompare(v)}
+                  className="mt-3 w-full px-3 py-2 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1866EF] font-semibold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  Bandingkan
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:block border border-slate-200 rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[960px]">
               <thead>

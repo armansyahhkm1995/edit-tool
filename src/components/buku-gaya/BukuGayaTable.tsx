@@ -15,7 +15,48 @@ export const BukuGayaTable: React.FC<BukuGayaTableProps> = ({
 }) => {
   return (
     <div className="border border-slate-200 rounded-xl overflow-hidden">
-      <div className="overflow-x-auto">
+      {/* Mobile: kartu */}
+      <div className="sm:hidden divide-y divide-slate-100">
+        {guides.map((guide) => (
+          <div key={guide.id} className="p-4 space-y-3">
+            <div>
+              <p className="text-xs font-semibold text-slate-500">{guide.version}</p>
+              <p className="font-semibold text-slate-900 text-sm leading-snug break-words mt-0.5">{guide.filename}</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">{guide.uploadedBy} · {guide.uploadedAt}</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onToggleGuide(guide)}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                  guide.isActive ? 'bg-[#1866EF]' : 'bg-slate-200'
+                }`}
+                title={guide.isActive ? 'Nonaktifkan versi ini' : 'Aktifkan versi ini'}
+              >
+                <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${guide.isActive ? 'translate-x-6' : 'translate-x-1'}`} />
+              </button>
+              <span
+                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                  guide.isActive
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-red-50 text-red-600 border border-red-200'
+                }`}
+              >
+                {guide.isActive ? 'Aktif' : 'Non-aktif'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onSelectGuideForView(guide)}
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Eye className="w-4 h-4" /> Lihat Isi Dokumen
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden sm:block overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50/70 border-b border-slate-200 text-xs font-semibold text-slate-600">
             <tr>

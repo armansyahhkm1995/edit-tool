@@ -36,9 +36,9 @@ export const AuditLogFilterBar: React.FC<AuditLogFilterBarProps> = ({
       </div>
 
       {/* Row 2: Filters and Bersihkan Filter button */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
         {/* Category Filter */}
-        <div className="flex-1 min-w-[220px]">
+        <div className="w-full sm:w-auto sm:flex-1 sm:min-w-[220px]">
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
@@ -54,7 +54,7 @@ export const AuditLogFilterBar: React.FC<AuditLogFilterBarProps> = ({
         </div>
 
         {/* Time Filter */}
-        <div className="flex-1 min-w-[180px]">
+        <div className="w-full sm:w-auto sm:flex-1 sm:min-w-[180px]">
           <select
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}

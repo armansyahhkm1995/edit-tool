@@ -49,7 +49,7 @@ export const DaftarDrafTable: React.FC<DaftarDrafTableProps> = ({
                 </span>
                 <span className="text-xs text-slate-500">{draft.updatedAt}</span>
               </div>
-              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1866EF]">
+              <span className="mt-3 w-full py-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1866EF]">
                 <Pencil className="w-3.5 h-3.5" /> Periksa Draft
               </span>
             </button>

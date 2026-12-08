@@ -24,7 +24,48 @@ export const WhitelistTable: React.FC<WhitelistTableProps> = ({
   return (
     <div>
       {/* Table Content */}
-      <div className="overflow-x-auto">
+      {/* Mobile: kartu */}
+      <div className="sm:hidden border-t border-slate-200 divide-y divide-slate-100">
+        {items.length > 0 ? (
+          items.map((item) => (
+            <div key={item.id} className="p-4 space-y-3">
+              <div className="flex items-center gap-2">
+                <Globe className="w-4 h-4 text-slate-400 shrink-0" />
+                <span className="font-semibold text-slate-900 text-sm break-all">{item.domain}</span>
+              </div>
+              <p className="text-xs text-slate-700 leading-relaxed">{item.reason}</p>
+              <p className="text-[11px] text-slate-500">
+                {item.addedBy} · {item.addedAt}
+              </p>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => onEditItem(item)}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" /> Ubah
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDeleteItem(item)}
+                  className="w-full px-3 py-2 rounded-lg border border-red-200 text-red-500 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Hapus
+                </button>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="py-12 text-center text-slate-500">
+            <p className="font-semibold text-slate-700">
+              {isAdded ? 'Belum ada sumber ditambahkan' : 'Tidak ada sumber dikecualikan'}
+            </p>
+            <p className="text-xs mt-1">Coba sesuaikan kata kunci pencarian atau filter</p>
+          </div>
+        )}
+      </div>
+
+      <div className="hidden sm:block overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50/70 border-y border-slate-200 text-xs font-semibold text-slate-600">
             <tr>

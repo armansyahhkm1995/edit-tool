@@ -39,9 +39,9 @@ export const RiwayatFilterBar: React.FC<RiwayatFilterBarProps> = ({
       </div>
 
       {/* Row 2: Filters and Bersihkan Filter button */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
         {/* Filter 1: Rentang Waktu */}
-        <div className="flex-1 min-w-[200px]">
+        <div className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px]">
           <select
             value={timeRangeFilter}
             onChange={(e) => setTimeRangeFilter(e.target.value)}
@@ -60,7 +60,7 @@ export const RiwayatFilterBar: React.FC<RiwayatFilterBarProps> = ({
         </div>
 
         {/* Filter 2: Editor */}
-        <div className="flex-1 min-w-[200px]">
+        <div className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px]">
           <select
             value={editorFilter}
             onChange={(e) => setEditorFilter(e.target.value)}
@@ -74,7 +74,7 @@ export const RiwayatFilterBar: React.FC<RiwayatFilterBarProps> = ({
         </div>
 
         {/* Filter 3: Status Artikel */}
-        <div className="flex-1 min-w-[200px]">
+        <div className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px]">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
