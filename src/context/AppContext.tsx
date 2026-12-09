@@ -9,6 +9,7 @@ import {
   AIProviderConfig,
   AuditLogItem,
   NotificationItem,
+  CheckHistoryItem,
 } from '../types';
 import {
   mockUsers,
@@ -20,6 +21,7 @@ import {
   mockAIConfig,
   mockAuditLogs,
   mockNotifications,
+  mockCheckHistory,
 } from '../data/mockData';
 import { useToast } from './ToastContext';
 
@@ -52,6 +54,7 @@ interface AppContextType {
   isAuthenticated: boolean;
   currentPage: string;
   drafts: CMSDraft[];
+  checkHistory: CheckHistoryItem[];
   activeDraft: CMSDraft;
   activeTab: 'kemiripan' | 'buku_gaya' | 'seo';
   selectedFindingId: string | null;
@@ -70,6 +73,12 @@ interface AppContextType {
   setActiveTab: (tab: 'kemiripan' | 'buku_gaya' | 'seo') => void;
   setSelectedFindingId: (id: string | null) => void;
   runAiInspection: (draftId: string) => void;
+  /** Admin boleh menghapus semua draft; Editor hanya draft miliknya sendiri. */
+  canDeleteDraft: (draft: CMSDraft) => boolean;
+  /** Menghapus draft beserta seluruh Riwayat Pemeriksaan miliknya. */
+  deleteDraft: (id: string) => void;
+  /** Pemeriksaan AI hanya boleh dijalankan satu kali per draft. */
+  hasAiChecked: (draft: CMSDraft) => boolean;
   addWhitelist: (domain: string, reason: string) => boolean;
   updateWhitelist: (id: string, domain: string, reason: string) => boolean;
   deleteWhitelist: (id: string) => void;
@@ -143,6 +152,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   });
 
   const [drafts, setDrafts] = useState<CMSDraft[]>(mockDrafts);
+  const [checkHistory, setCheckHistory] = useState<CheckHistoryItem[]>(mockCheckHistory);
   const [activeDraft, setActiveDraft] = useState<CMSDraft>(mockDefaultDraft);
   const [activeTab, setActiveTab] = useState<'kemiripan' | 'buku_gaya' | 'seo'>('kemiripan');
   const [selectedFindingId, setSelectedFindingId] = useState<string | null>('f-kmp-1');
@@ -269,21 +279,57 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     showToast('Anda telah berhasil keluar dari sistem.', 'info');
   };
 
+  const hasAiChecked = (draft: CMSDraft) => !!draft.aiChecked || draft.checkStatus !== 'Belum Diperiksa';
+
+  const isDraftOwner = (draft: CMSDraft) =>
+    draft.journalist.split('|')[0].trim().toLowerCase() === currentUser.name.trim().toLowerCase();
+
+  const canDeleteDraft = (draft: CMSDraft) => currentUser.role === 'admin' || isDraftOwner(draft);
+
+  const deleteDraft = (id: string) => {
+    const target = drafts.find((d) => d.id === id);
+    if (!target) return;
+    if (!canDeleteDraft(target)) {
+      showToast('Tindakan ditolak: Editor hanya dapat menghapus draft berita miliknya sendiri', 'error', 'Modul Daftar Draft');
+      return;
+    }
+    const removedHistory = checkHistory.filter((h) => h.draftId === id).length;
+    setDrafts((prev) => prev.filter((d) => d.id !== id));
+    setCheckHistory((prev) => prev.filter((h) => h.draftId !== id));
+    logActivity(
+      'Draft berita',
+      `Menghapus draft berita ${target.artCode} - ${target.title.substring(0, 40)}${target.title.length > 40 ? '...' : ''} beserta ${removedHistory} riwayat pemeriksaannya`
+    );
+    showToast(
+      removedHistory > 0
+        ? `Draft berita dan ${removedHistory} riwayat pemeriksaannya berhasil dihapus`
+        : 'Draft berita berhasil dihapus',
+      'success',
+      'Modul Daftar Draft'
+    );
+  };
+
   const runAiInspection = (draftId: string) => {
+    if (hasAiChecked(activeDraft)) {
+      showToast('Draft ini sudah pernah diperiksa AI. Pemeriksaan hanya dapat dijalankan satu kali.', 'warning', 'AI Engine');
+      return;
+    }
     const actor = currentActor();
     setIsAiAnalyzing(true);
     showToast('Memulai pemeriksaan AI pada draft berita...', 'info', 'AI Engine');
 
     setTimeout(() => {
       setIsAiAnalyzing(false);
-      setActiveDraft((prev) => ({
-        ...prev,
+      const result: Partial<CMSDraft> = {
         checkStatus: 'Pelanggaran',
         similarityScore: 18.4,
         similarityLevel: 'Rendah',
         aiDetectionScore: 12,
         aiDetectionLevel: 'Aman',
-      }));
+        aiChecked: true,
+      };
+      setActiveDraft((prev) => ({ ...prev, ...result }));
+      setDrafts((prev) => prev.map((d) => (d.id === draftId ? { ...d, ...result } : d)));
 
       const ref = `${activeDraft.artCode} - ${activeDraft.title.substring(0, 40)}...`;
       const count = (cat: 'kemiripan' | 'buku_gaya' | 'seo') =>
@@ -637,6 +683,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         isAuthenticated,
         currentPage,
         drafts,
+        checkHistory,
         activeDraft,
         activeTab,
         selectedFindingId,
@@ -655,6 +702,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         setActiveTab,
         setSelectedFindingId,
         runAiInspection,
+        canDeleteDraft,
+        deleteDraft,
+        hasAiChecked,
         addWhitelist,
         updateWhitelist,
         deleteWhitelist,

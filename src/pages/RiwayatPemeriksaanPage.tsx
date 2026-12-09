@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import { CheckHistoryItem } from '../types';
-import { mockCheckHistory } from '../data/mockData';
 import { useToast } from '../context/ToastContext';
 import { DRAFT_VERSIONS_DATA } from '../components/riwayat/riwayatData';
 import { DraftVersionData } from '../components/riwayat/types';
@@ -12,7 +11,7 @@ import { RiwayatCompareView } from '../components/riwayat/RiwayatCompareView';
 import { RiwayatSplitDetailView } from '../components/riwayat/RiwayatSplitDetailView';
 
 export const RiwayatPemeriksaanPage: React.FC = () => {
-  const { activeDraft, logActivity } = useApp();
+  const { activeDraft, logActivity, checkHistory } = useApp();
   const { showToast } = useToast();
 
   const [selectedHistory, setSelectedHistory] = useState<CheckHistoryItem | null>(null);
@@ -52,7 +51,7 @@ export const RiwayatPemeriksaanPage: React.FC = () => {
 
   // Filter check history
   const filteredHistory = useMemo(() => {
-    return mockCheckHistory.filter((item) => {
+    return checkHistory.filter((item) => {
       const matchSearch =
         item.draftTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.draftArtCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -63,7 +62,7 @@ export const RiwayatPemeriksaanPage: React.FC = () => {
 
       return matchSearch && matchEditor && matchStatus;
     });
-  }, [searchTerm, editorFilter, statusFilter]);
+  }, [checkHistory, searchTerm, editorFilter, statusFilter]);
 
   // =========================================================================
   // DETAIL VIEW OF A HISTORICAL REPORT

@@ -1,13 +1,14 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { CMSDraft } from '../types';
 import { RotateCw, Upload } from 'lucide-react';
+import { DeleteDraftModal } from '../components/modals/DeleteDraftModal';
 import { ImportDraftModal } from '../components/modals/ImportDraftModal';
 import { DaftarDrafFilterBar } from '../components/drafts/DaftarDrafFilterBar';
 import { DaftarDrafTable } from '../components/drafts/DaftarDrafTable';
 
 export const DaftarDrafPage: React.FC = () => {
-  const { drafts, setActiveDraft, setCurrentPage, pullNewDraftsFromCMS, importDrafts } = useApp();
+  const { drafts, checkHistory, setActiveDraft, setCurrentPage, pullNewDraftsFromCMS, importDrafts, canDeleteDraft, deleteDraft } = useApp();
 
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
@@ -15,6 +16,7 @@ export const DaftarDrafPage: React.FC = () => {
   const [currentPageNum, setCurrentPageNum] = useState(1);
   const itemsPerPage = 5;
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [draftToDelete, setDraftToDelete] = useState<CMSDraft | null>(null);
 
   // Real-time filtering
   const filteredDrafts = useMemo(() => {
@@ -34,6 +36,11 @@ export const DaftarDrafPage: React.FC = () => {
     const start = (currentPageNum - 1) * itemsPerPage;
     return filteredDrafts.slice(start, start + itemsPerPage);
   }, [filteredDrafts, currentPageNum, itemsPerPage]);
+
+  // Bila halaman aktif jadi kosong setelah penghapusan, mundur ke halaman terakhir yang masih ada
+  useEffect(() => {
+    if (currentPageNum > totalPages) setCurrentPageNum(totalPages);
+  }, [currentPageNum, totalPages]);
 
   const handleOpenDetail = (draft: CMSDraft) => {
     setActiveDraft(draft);
@@ -89,8 +96,17 @@ export const DaftarDrafPage: React.FC = () => {
           totalPages={totalPages}
           onPageChange={setCurrentPageNum}
           onOpenDetail={handleOpenDetail}
+          canDelete={canDeleteDraft}
+          onDelete={setDraftToDelete}
         />
       </div>
+      <DeleteDraftModal
+        isOpen={draftToDelete !== null}
+        draft={draftToDelete}
+        historyCount={draftToDelete ? checkHistory.filter((h) => h.draftId === draftToDelete.id).length : 0}
+        onClose={() => setDraftToDelete(null)}
+        onConfirm={() => draftToDelete && deleteDraft(draftToDelete.id)}
+      />
       <ImportDraftModal
         isOpen={isImportOpen}
         onClose={() => setIsImportOpen(false)}

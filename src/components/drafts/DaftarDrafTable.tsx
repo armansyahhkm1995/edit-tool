@@ -1,7 +1,7 @@
 import React from 'react';
 import { MobilePagination } from '../common/MobilePagination';
 import { CMSDraft } from '../../types';
-import { Pencil, ChevronDown } from 'lucide-react';
+import { Pencil, ChevronDown, Trash2 } from 'lucide-react';
 
 interface DaftarDrafTableProps {
   drafts: CMSDraft[];
@@ -10,6 +10,8 @@ interface DaftarDrafTableProps {
   totalPages: number;
   onPageChange: (page: number) => void;
   onOpenDetail: (draft: CMSDraft) => void;
+  canDelete: (draft: CMSDraft) => boolean;
+  onDelete: (draft: CMSDraft) => void;
 }
 
 export const DaftarDrafTable: React.FC<DaftarDrafTableProps> = ({
@@ -19,6 +21,8 @@ export const DaftarDrafTable: React.FC<DaftarDrafTableProps> = ({
   totalPages,
   onPageChange,
   onOpenDetail,
+  canDelete,
+  onDelete,
 }) => {
   return (
     <div>
@@ -26,34 +30,50 @@ export const DaftarDrafTable: React.FC<DaftarDrafTableProps> = ({
       <div className="sm:hidden border-t border-slate-200 divide-y divide-slate-100">
         {drafts.length > 0 ? (
           drafts.map((draft) => (
-            <button
-              key={draft.id}
-              type="button"
-              onClick={() => onOpenDetail(draft)}
-              className="w-full text-left p-4 active:bg-slate-50 cursor-pointer"
-            >
-              <p className="font-semibold text-slate-900 text-sm leading-snug">{draft.title}</p>
-              <p className="text-xs text-slate-500 mt-1">{draft.journalist}</p>
-              <div className="mt-2.5 flex items-center justify-between gap-2">
-                <span
-                  className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
-                    draft.cmsStatus === 'Publish'
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : draft.cmsStatus === 'Pending'
-                      ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                      : draft.cmsStatus === 'Review'
-                      ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                      : 'bg-slate-100 text-slate-700 border border-slate-300'
-                  }`}
+            <div key={draft.id} className="p-4">
+              <button
+                type="button"
+                onClick={() => onOpenDetail(draft)}
+                className="w-full text-left active:bg-slate-50 cursor-pointer"
+              >
+                <p className="font-semibold text-slate-900 text-sm leading-snug">{draft.title}</p>
+                <p className="text-xs text-slate-500 mt-1">{draft.journalist}</p>
+                <div className="mt-2.5 flex items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+                      draft.cmsStatus === 'Publish'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : draft.cmsStatus === 'Pending'
+                        ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                        : draft.cmsStatus === 'Review'
+                        ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                        : 'bg-slate-100 text-slate-700 border border-slate-300'
+                    }`}
+                  >
+                    {draft.cmsStatus || 'Draft'}
+                  </span>
+                  <span className="text-xs text-slate-500">{draft.updatedAt}</span>
+                </div>
+              </button>
+              <div className="mt-3 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenDetail(draft)}
+                  className="w-full py-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1866EF] cursor-pointer"
                 >
-                  {draft.cmsStatus || 'Draft'}
-                </span>
-                <span className="text-xs text-slate-500">{draft.updatedAt}</span>
+                  <Pencil className="w-3.5 h-3.5" /> Periksa Draft
+                </button>
+                {canDelete(draft) && (
+                  <button
+                    type="button"
+                    onClick={() => onDelete(draft)}
+                    className="w-full py-2 rounded-lg border border-red-200 bg-red-50 flex items-center justify-center gap-1.5 text-xs font-semibold text-red-600 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Hapus
+                  </button>
+                )}
               </div>
-              <span className="mt-3 w-full py-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1866EF]">
-                <Pencil className="w-3.5 h-3.5" /> Periksa Draft
-              </span>
-            </button>
+            </div>
           ))
         ) : (
           <div className="py-12 text-center text-slate-500">
@@ -119,7 +139,7 @@ export const DaftarDrafTable: React.FC<DaftarDrafTableProps> = ({
                     className="py-4 px-4 text-center whitespace-nowrap"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="flex items-center justify-center">
+                    <div className="flex items-center justify-center gap-2">
                       <button
                         onClick={() => onOpenDetail(draft)}
                         title="Edit / Periksa Draft Berita"
@@ -127,6 +147,16 @@ export const DaftarDrafTable: React.FC<DaftarDrafTableProps> = ({
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
+                      {canDelete(draft) && (
+                        <button
+                          onClick={() => onDelete(draft)}
+                          title="Hapus Draft Berita"
+                          aria-label="Hapus Draft Berita"
+                          className="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-red-50 hover:border-red-300 text-slate-700 hover:text-red-600 transition-colors inline-flex items-center justify-center shadow-2xs cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

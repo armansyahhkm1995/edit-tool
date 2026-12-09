@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, ExternalLink, Sparkles } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ExternalLink, Sparkles } from 'lucide-react';
 
 interface DetailHeaderNavProps {
   title: string;
@@ -7,6 +7,8 @@ interface DetailHeaderNavProps {
   journalist: string;
   updatedAt: string;
   isAiAnalyzing: boolean;
+  /** Draft sudah pernah diperiksa AI: tombol dinonaktifkan. */
+  alreadyChecked?: boolean;
   onBack: () => void;
   onRunAi: () => void;
 }
@@ -16,6 +18,7 @@ export const DetailHeaderNav: React.FC<DetailHeaderNavProps> = ({
   journalist,
   updatedAt,
   isAiAnalyzing,
+  alreadyChecked = false,
   onBack,
   onRunAi,
 }) => {
@@ -54,11 +57,20 @@ export const DetailHeaderNav: React.FC<DetailHeaderNavProps> = ({
 
         <button
           onClick={onRunAi}
-          disabled={isAiAnalyzing}
-          className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#1866EF] hover:bg-blue-700 text-white font-semibold text-sm transition-colors shadow-sm disabled:opacity-60 h-10 cursor-pointer"
+          disabled={isAiAnalyzing || alreadyChecked}
+          title={alreadyChecked ? 'Pemeriksaan AI hanya dapat dijalankan satu kali per draft berita' : undefined}
+          className={`w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2 rounded-lg font-semibold text-sm transition-colors h-10 ${
+            alreadyChecked
+              ? 'bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed'
+              : 'bg-[#1866EF] hover:bg-blue-700 text-white shadow-sm disabled:opacity-60 cursor-pointer'
+          }`}
         >
-          <Sparkles className={`w-4 h-4 ${isAiAnalyzing ? 'animate-spin' : ''}`} />
-          <span>{isAiAnalyzing ? 'Memeriksa...' : 'Periksa dengan AI'}</span>
+          {alreadyChecked ? (
+            <CheckCircle2 className="w-4 h-4" />
+          ) : (
+            <Sparkles className={`w-4 h-4 ${isAiAnalyzing ? 'animate-spin' : ''}`} />
+          )}
+          <span>{alreadyChecked ? 'Sudah Diperiksa AI' : isAiAnalyzing ? 'Memeriksa...' : 'Periksa dengan AI'}</span>
         </button>
       </div>
     </div>

@@ -54,6 +54,8 @@ export interface CMSDraft {
   aiDetectionScore: number;
   aiDetectionLevel: 'Aman' | 'Waspada' | 'Tinggi';
   findings: FindingItem[];
+  /** True setelah "Periksa dengan AI" dijalankan; pemeriksaan hanya boleh sekali per draft. */
+  aiChecked?: boolean;
 }
 
 export interface CheckHistoryItem {
@@ -116,6 +118,7 @@ export interface AIProviderConfig {
 export type AuditCategory =
   | 'Login'
   | 'Sinkronisasi CMS'
+  | 'Draft berita'
   | 'Pemeriksaan kemiripan'
   | 'Pemeriksaan deteksi AI'
   | 'Pemeriksaan buku gaya'
@@ -131,6 +134,7 @@ export type AuditCategory =
 export const AUDIT_CATEGORIES: AuditCategory[] = [
   'Login',
   'Sinkronisasi CMS',
+  'Draft berita',
   'Pemeriksaan kemiripan',
   'Pemeriksaan deteksi AI',
   'Pemeriksaan buku gaya',

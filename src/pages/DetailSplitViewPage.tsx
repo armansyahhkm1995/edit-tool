@@ -18,6 +18,7 @@ export const DetailSplitViewPage: React.FC = () => {
     setSelectedFindingId,
     runAiInspection,
     isAiAnalyzing,
+    hasAiChecked,
     setCurrentPage,
     styleGuides,
     aiConfig,
@@ -87,6 +88,7 @@ export const DetailSplitViewPage: React.FC = () => {
         journalist={activeDraft.journalist}
         updatedAt={activeDraft.updatedAt}
         isAiAnalyzing={isAiAnalyzing}
+        alreadyChecked={hasAiChecked(activeDraft)}
         onBack={() => setCurrentPage('daftar-draf')}
         onRunAi={() => runAiInspection(activeDraft.id)}
       />
