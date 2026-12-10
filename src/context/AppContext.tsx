@@ -87,6 +87,8 @@ interface AppContextType {
   deleteAddedSource: (id: string) => void;
   setActiveStyleGuide: (id: string) => void;
   uploadStyleGuide: (filename: string) => void;
+  /** Menghapus versi Buku Gaya; versi yang sedang aktif tidak boleh dihapus. */
+  deleteStyleGuide: (id: string) => void;
   addUser: (name: string, email: string, nip: string, role: 'admin' | 'editor', password: string) => boolean;
   updateUser: (id: string, name: string, email: string, nip: string, role: 'admin' | 'editor', password?: string) => boolean;
   deleteUser: (id: string) => void;
@@ -553,6 +555,22 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     );
   };
 
+  const deleteStyleGuide = (id: string) => {
+    const target = styleGuides.find((sg) => sg.id === id);
+    if (!target) return;
+    if (target.isActive) {
+      showToast(
+        'Versi Buku Gaya yang sedang aktif tidak dapat dihapus. Aktifkan versi lain terlebih dahulu',
+        'error',
+        'Modul Buku Gaya Redaksi'
+      );
+      return;
+    }
+    setStyleGuides((prev) => prev.filter((sg) => sg.id !== id));
+    logActivity('Buku gaya', `Menghapus Buku Gaya ${target.version} (${target.filename})`);
+    showToast('Versi Buku Gaya berhasil dihapus', 'success', 'Modul Buku Gaya Redaksi');
+  };
+
   /** NIP dan email harus unik karena keduanya dipakai untuk login. */
   const validateUserIdentity = (email: string, nip: string, ignoreId?: string): boolean => {
     const others = users.filter((u) => u.id !== ignoreId);
@@ -713,6 +731,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         deleteAddedSource,
         setActiveStyleGuide,
         uploadStyleGuide,
+        deleteStyleGuide,
         addUser,
         updateUser,
         deleteUser,

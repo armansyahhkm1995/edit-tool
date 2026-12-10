@@ -5,14 +5,16 @@ import { StyleGuideVersion } from '../types';
 import { Search } from 'lucide-react';
 import { BukuGayaUploadZone } from '../components/buku-gaya/BukuGayaUploadZone';
 import { BukuGayaTable } from '../components/buku-gaya/BukuGayaTable';
+import { DeleteStyleGuideModal } from '../components/modals/DeleteStyleGuideModal';
 import { BukuGayaTextModal } from '../components/modals/BukuGayaTextModal';
 
 export const BukuGayaPage: React.FC = () => {
-  const { styleGuides, setActiveStyleGuide, uploadStyleGuide } = useApp();
+  const { styleGuides, setActiveStyleGuide, uploadStyleGuide, deleteStyleGuide } = useApp();
   const { showToast } = useToast();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGuideForView, setSelectedGuideForView] = useState<StyleGuideVersion | null>(null);
+  const [guideToDelete, setGuideToDelete] = useState<StyleGuideVersion | null>(null);
 
   const handleToggleGuide = (guide: StyleGuideVersion) => {
     if (guide.isActive) {
@@ -64,8 +66,16 @@ export const BukuGayaPage: React.FC = () => {
           guides={filteredGuides}
           onToggleGuide={handleToggleGuide}
           onSelectGuideForView={setSelectedGuideForView}
+          onDeleteGuide={setGuideToDelete}
         />
       </div>
+
+      <DeleteStyleGuideModal
+        isOpen={guideToDelete !== null}
+        guide={guideToDelete}
+        onClose={() => setGuideToDelete(null)}
+        onConfirm={() => guideToDelete && deleteStyleGuide(guideToDelete.id)}
+      />
 
       {/* Reader Modal */}
       <BukuGayaTextModal

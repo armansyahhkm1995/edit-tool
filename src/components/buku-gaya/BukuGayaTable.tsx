@@ -1,18 +1,20 @@
 import React from 'react';
 import { MobilePagination } from '../common/MobilePagination';
 import { StyleGuideVersion } from '../../types';
-import { Eye, ChevronDown } from 'lucide-react';
+import { Eye, ChevronDown, Trash2 } from 'lucide-react';
 
 interface BukuGayaTableProps {
   guides: StyleGuideVersion[];
   onToggleGuide: (guide: StyleGuideVersion) => void;
   onSelectGuideForView: (guide: StyleGuideVersion) => void;
+  onDeleteGuide: (guide: StyleGuideVersion) => void;
 }
 
 export const BukuGayaTable: React.FC<BukuGayaTableProps> = ({
   guides,
   onToggleGuide,
   onSelectGuideForView,
+  onDeleteGuide,
 }) => {
   return (
     <div className="border border-slate-200 rounded-xl overflow-hidden">
@@ -53,6 +55,14 @@ export const BukuGayaTable: React.FC<BukuGayaTableProps> = ({
             >
               <Eye className="w-4 h-4" /> Lihat Isi Dokumen
             </button>
+            <button
+              type="button"
+              onClick={() => !guide.isActive && onDeleteGuide(guide)}
+              disabled={guide.isActive}
+              className="w-full px-3 py-2 rounded-lg border border-red-200 bg-red-50 text-red-600 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <Trash2 className="w-4 h-4" /> {guide.isActive ? 'Versi Aktif Tidak Dapat Dihapus' : 'Hapus'}
+            </button>
           </div>
         ))}
       </div>
@@ -64,7 +74,7 @@ export const BukuGayaTable: React.FC<BukuGayaTableProps> = ({
               <th className="py-3 px-4 sm:px-6 font-semibold w-24">Versi</th>
               <th className="py-3 px-4 font-semibold">Nama File & Penggunggah</th>
               <th className="py-3 px-4 font-semibold">Status Buku Gaya</th>
-              <th className="py-3 px-4 text-center font-semibold w-32">Aksi</th>
+              <th className="py-3 px-4 text-center font-semibold w-36">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -118,8 +128,9 @@ export const BukuGayaTable: React.FC<BukuGayaTableProps> = ({
                   </div>
                 </td>
 
-                {/* Aksi: Eye icon button ONLY */}
+                {/* Aksi: lihat isi dan hapus */}
                 <td className="py-4 px-4 text-center whitespace-nowrap">
+                  <div className="inline-flex items-center justify-center gap-2">
                   <button
                     onClick={() => onSelectGuideForView(guide)}
                     className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-300 hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center"
@@ -127,6 +138,16 @@ export const BukuGayaTable: React.FC<BukuGayaTableProps> = ({
                   >
                     <Eye className="w-4 h-4" />
                   </button>
+                  <button
+                    onClick={() => onDeleteGuide(guide)}
+                    disabled={guide.isActive}
+                    aria-label="Hapus Buku Gaya"
+                    className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-red-600 hover:border-red-300 hover:bg-red-50 transition-colors cursor-pointer inline-flex items-center justify-center disabled:opacity-40 disabled:hover:text-slate-500 disabled:hover:border-slate-200 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                    title={guide.isActive ? 'Versi aktif tidak dapat dihapus. Aktifkan versi lain terlebih dahulu' : 'Hapus Buku Gaya'}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                  </div>
                 </td>
               </tr>
             ))}
